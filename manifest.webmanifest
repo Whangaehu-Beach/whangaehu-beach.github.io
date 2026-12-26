@@ -10,8 +10,8 @@
   "background_color": "#12343f",
   "theme_color": "#12343f",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icons/beach-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/beach-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/beach-round-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
