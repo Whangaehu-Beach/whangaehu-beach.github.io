@@ -20,19 +20,18 @@ h1,h2,h3,.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight
 .w{max-width:1000px;margin:auto;padding-inline:18px}
 header{background:var(--sky)}
 /* Beach photo under a wash of the page colour, fading out above the chart. Plain colour if it does not load. */
-#pic{position:relative;z-index:0;padding-top:14px;--w1:rgba(12,42,52,.7);--w2:rgba(10,37,46,.86);--w3:rgb(18,52,63)}
-#pic::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:min(100%,430px);background:linear-gradient(var(--w1),var(--w2) 62%,var(--w2) 80%,var(--w3)),url(images/beach-top.jpg) 38% 0/cover no-repeat}@media(min-width:700px){#pic::before{background-position:0 0,50% 80%}}
+#pic{position:relative;z-index:0;overflow:clip;padding-top:14px;--w1:rgba(12,42,52,.7);--w2:rgba(10,37,46,.86);--w3:rgb(18,52,63)}
+#pic::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:300px;background:linear-gradient(var(--w1),var(--w2) 62%,var(--w2) 80%,var(--w3)),url(images/beach-top.jpg) 38% 0/cover no-repeat}@media(min-width:700px){#pic::before{background-position:0 0,50% 80%}}
 .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:600;line-height:1.25}.top small{display:block;font-size:14px;margin-top:3px}
-#when{margin:2px 0 0;font-weight:600}
-h1{font-size:clamp(38px,10vw,56px);margin-top:16px}
-#rates{grid-template-columns:repeat(6,auto);justify-content:space-between;gap:4px;margin:10px 0 0;max-width:620px}#rates dt{color:var(--ink);font-weight:600;font-size:14px}#rates dd{font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.top h1{font:inherit}
+#rates{grid-template-columns:repeat(6,auto);justify-content:space-between;gap:4px;margin:10px 0 12px;max-width:620px}#rates dt{color:var(--ink);font-weight:600;font-size:14px}#rates dd{font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 .ic{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.35em}
-#wx{margin:10px 0 0;max-width:620px;border:solid var(--night);border-width:2px 0}#wx summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:7px 0}#wx summary::-webkit-details-marker{display:none}#wx summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}#wx[open] summary::after{transform:rotate(225deg);margin-top:4px}
+#wx{margin:12px 0 0;max-width:620px;border:solid var(--night);border-width:2px 0}#wx summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:7px 0}#wx summary::-webkit-details-marker{display:none}#wx summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}#wx[open] summary::after{transform:rotate(225deg);margin-top:4px}
 #wxs{flex:1;display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:1.25;white-space:nowrap}#wxs>span{flex:none}#wxs b{display:block;font:700 18px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}#wxs .k0{display:flex;align-items:center;gap:6px}#wxs .ic{width:28px;height:28px}@media(max-width:389px){#wxs{font-size:12px;gap:5px}#wxs b{font-size:17px}#wxs .k0{gap:4px}#wxs .ic{width:24px;height:24px}}
 #wxt{width:100%;border-collapse:collapse;font-size:15px;text-align:center}#wxt th{font-weight:600}#wxt td,#wxt th{padding:4px 2px}#wxt th[scope=row]{text-align:left;font-weight:500}#wxt .ic{width:24px;height:24px}#wxn{margin:4px 0 10px;font-size:13px}
 #days b .ic{width:20px;height:20px;margin-left:5px;vertical-align:-3px}
 #why{margin:10px 0 0;max-width:38em;font-size:17px}
-#scene{display:block;width:100%;height:470px;margin-top:6px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}#scene:focus-visible{outline:3px solid var(--red);outline-offset:-3px}#read{margin:8px 0 0;font-size:clamp(12.5px,3.55vw,15px);min-height:1.5em;white-space:nowrap}
+#scene{display:block;width:100%;height:470px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}#scene:focus-visible{outline:3px solid var(--red);outline-offset:-3px}#read{margin:0;padding:9px 12px;background:var(--deep);color:#fff;text-align:center;font-size:clamp(12.5px,3.55vw,15px);min-height:1.5em;white-space:nowrap}
 #scene text{font:600 13px Barlow,system-ui,sans-serif;fill:var(--ink)}
 #scene .t{fill:#fff}#scene .v{fill:var(--bg)}
 /* Ratings: --c is the number, --i the number on the chosen day, --b the bars */
@@ -41,7 +40,8 @@ h1{font-size:clamp(38px,10vw,56px);margin-top:16px}
 #days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 18px 0;max-width:1000px;margin:auto;scrollbar-width:none}
 #days button{flex:none;scroll-snap-align:center;width:74px;min-height:76px;border:0;border-radius:10px;background:var(--night);color:var(--ink);font:600 14px/1.25 Barlow,system-ui,sans-serif;padding:8px 4px;cursor:pointer}
 #days button b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}
-#days button[aria-pressed=true]{background:var(--ink);color:var(--sky)}
+/* The chosen day stays in view when the row is scrolled */
+#days button[aria-pressed=true]{background:var(--ink);color:var(--sky);position:sticky;left:0;right:0;z-index:1;box-shadow:0 0 0 3px var(--sky)}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 section{padding-block:30px 4px}
 h2{font-size:32px;margin-bottom:6px}
@@ -68,11 +68,11 @@ a{color:inherit}
 @media(prefers-color-scheme:light){:root{color-scheme:light;background:#fff;--sky:#cfe8f5;--night:#a8d0e6;--sea:#00707c;--deep:#004e59;--bg:#ffffff;--ink:#0b2a31;--soft:#4a6268;--line:#d5dfe0;--red:#c4162f;--fish:#00707c;--bar:#47585d;--track:#e3eaea}
 header{background:var(--bg)}#pic{--w1:rgba(255,255,255,.64);--w2:rgba(255,255,255,.8);--w3:#fff}.q-g{--c:#2b5f3b;--i:#93c29c;--b:#6a9f7a}.q-b{--c:#2c4c80;--i:#94b4da;--b:#6f93bf}.q-y{--c:#6a4f00;--i:#dcc484;--b:#cfae58}.q-r{--c:#8c2a2f;--i:#dd9491;--b:#c27672}}
 </style></head><body>
-<header><div id="pic"><div class="w"><div class="top"><div>Whangaehu Beach<small id="src" role="status">Loading forecast</small></div><div id="units" class="seg"><div role="group" aria-label="Height units"><button id="um" data-k="ft" data-v="0">m</button><button id="uf" data-k="ft" data-v="1">ft</button></div><div role="group" aria-label="Wind units"><button id="uk" data-k="kph" data-v="0">knots</button><button id="uh" data-k="kph" data-v="1">kph</button></div></div></div>
+<header><div id="pic"><div class="w"><div class="top"><div><h1>Whangaehu Beach</h1><small id="src" role="status">Loading forecast</small></div><div id="units" class="seg"><div role="group" aria-label="Height units"><button id="um" data-k="ft" data-v="0">m</button><button id="uf" data-k="ft" data-v="1">ft</button></div><div role="group" aria-label="Wind units"><button id="uk" data-k="kph" data-v="0">knots</button><button id="uh" data-k="kph" data-v="1">kph</button></div></div></div>
 </div>
 <div id="days" role="group" aria-label="Choose a day"></div>
-<div class="w"><h1 id="head">Today</h1><p id="when"></p><dl id="rates" aria-label="Ratings out of 10"></dl><p id="why" hidden></p><details id="wx"><summary><span id="wxs"></span></summary><table id="wxt"></table><p id="wxn"></p></details><p id="read">Slide along the chart to see any time.</p></div></div>
-<svg id="scene" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="720"></svg></header>
+<div class="w"><p id="why" hidden></p><details id="wx"><summary><span id="wxs"></span></summary><table id="wxt"></table><p id="wxn"></p></details><dl id="rates" aria-label="Ratings out of 10"></dl></div></div>
+<svg id="scene" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="720"></svg><p id="read">Slide along the chart to see any time.</p></header>
 <main class="w" id="main">
 <section><h2 id="sh">Ratings</h2><div id="acts"></div></section>
 <section><h2 id="ch">Conditions</h2><dl id="cond"></dl></section>
@@ -243,10 +243,10 @@ const CLD='<path d="M7 19h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 10.6 4.2 4.2 0 
 const ICON={sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',part:'<path d="M9 2v1.8M3.3 4.3l1.3 1.3M1.5 10h1.8M14.7 4.3l-1.3 1.3M5.2 11.2A4 4 0 1 1 12.6 8"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .4-6.97A4.8 4.8 0 0 0 8.8 12.7 3.7 3.7 0 0 0 9 20Z"/>',cloud:CLD,rain:CLR+'<path d="M8.5 18l-1 3M12.5 18l-1 3M16.5 18l-1 3"/>',storm:CLR+'<path d="M12.8 15.5l-2.3 3.4h3l-2 3.4"/>',fog:CLR+'<path d="M5 18.3h14M7.5 21.3h9"/>'};
 const icon=x=>x==null?'':`<svg class="ic" viewBox="0 0 24 24" role="img" aria-label="${wx(x)}">${ICON[x>=95?'storm':x>=51?'rain':x>=45?'fog':x>=3?'cloud':x>=2?'part':'sun']}</svg>`;
 function draw(){
- const d=DAYS[sel];if(!d){$('head').textContent='No tides stored';$('main').hidden=true;return}
+ const d=DAYS[sel];if(!d){$('why').hidden=false;$('why').textContent='No tides stored for this date.';$('main').hidden=true;return}
  const nm=nameOf(d),age=(now()-fc.at)/D,near=Math.round((d.t0-T0())/D)<2;
  $('src').textContent=isLive?'Live, updated '+tm(fc.at):'Not live: forecast from '+(age<1&&Math.floor(fc.at/D)*D===T0()?'':fmt(fc.at,{day:'numeric',month:'short'})+', ')+tm(fc.at);
- $('head').textContent=nm;$('when').textContent=fmt(d.t0,near?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'long'});
+ 
  $('rates').innerHTML=['surf','fish','beach','swim','dive','camp'].map(a=>`<div><dt>${NAME[a]}</dt><dd>${hue(d.a[a])}</dd></div>`).join('');
  $('days').innerHTML=DAYS.map((x,i)=>{const q=!known(x)?'Tides only':`Surf ${hue(x.a.surf)}<br>Boat ${hue(x.a.fish)}`;return`<button id="d${i}" aria-pressed="${i===sel}">${i===0?'Today':fmt(x.t0,{weekday:'short'})}<b>${fmt(x.t0,{day:'numeric'})}${icon(x.v.sky)}</b>${q}</button>`}).join('');
  $('sh').textContent=near?nm+'’s ratings':nm+' ratings';
