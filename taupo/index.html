@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8">
-<title>Taupō and Rotorua weather</title>
-<meta name="description" content="Weather and ratings for camping, swimming and mountain biking in Taupō and Rotorua">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Camp and ride">
+<title>Taupō camping weather</title>
+<meta name="description" content="Weather and ratings for camping, swimming and mountain biking in Taupō, with day rides in Rotorua">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taupō camping">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" content="#12343f">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#f6f7f1"><meta name="theme-color" content="#24382a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--sky:light-dark(#cfe8f5,#12343f);--night:light-dark(#a8d0e6,#0a222b);--sea:light-dark(#00707c,#005a66);--deep:light-dark(#004e59,#003e48);
---bg:light-dark(#fff,#07191f);--top:light-dark(#fff,#12343f);--ink:light-dark(#0b2a31,#eef7f5);--soft:light-dark(#4a6268,#a3bcc0);--line:light-dark(#d5dfe0,#21414a);--red:light-dark(#c4162f,#ff6b78);--fill:light-dark(#00707c,#4cc3cb);--bar:light-dark(#47585d,#b4c4c8);--track:light-dark(#e3eaea,#1a3942)}
+:root{color-scheme:light dark;--sky:light-dark(#d3e0c8,#24382a);--night:light-dark(#b1c7a5,#17251b);--sea:light-dark(#a35a3c,#8a4b32);--deep:light-dark(#74402a,#5f3222);
+--bg:light-dark(#f6f7f1,#121a14);--top:light-dark(#f6f7f1,#24382a);--ink:light-dark(#1f2a1c,#f3efe4);--soft:light-dark(#566150,#b3b9a6);--line:light-dark(#d6dccd,#33442f);--red:light-dark(#b3261e,#ff8a7a);--fill:light-dark(#a35a3c,#d08a63);--bar:light-dark(#4e5a47,#c9c6b4);--track:light-dark(#e2e7da,#2c3b2d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -16,9 +16,8 @@ h1,h2,h3,.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight
 .w{max-width:1000px;margin:auto;padding-inline:18px}
 header{background:var(--top);padding-top:14px}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.top small{display:block;font-size:14px;font-weight:600;line-height:1.25;margin-top:3px}h1{font-size:28px}
-#place{display:flex;flex:none;border:1.5px solid var(--ink);border-radius:9px}#place button{border:0;background:none;color:var(--ink);font:600 15px Barlow,system-ui,sans-serif;height:36px;padding:0 11px;cursor:pointer;border-radius:7px;position:relative}#place button::after{content:"";position:absolute;inset:-5px 0}#place [aria-pressed=true]{background:var(--ink);color:var(--top)}
 #days{display:flex;gap:7px;overflow-x:auto;padding:12px 18px 3px;max-width:1000px;margin:auto;scrollbar-width:none}
-#days button{flex:none;width:60px;border:0;border-radius:10px;background:var(--night);color:var(--ink);font:600 14px/1.25 Barlow,system-ui,sans-serif;padding:8px 2px;cursor:pointer}#days b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}#days span{display:block}#days [aria-pressed=true]{background:var(--ink);color:var(--top);position:sticky;left:0;right:0;z-index:1;box-shadow:0 0 0 3px var(--top)}
+#days button{flex:none;width:60px;border:0;border-radius:10px;background:var(--night);color:var(--ink);font:600 14px/1.25 Barlow,system-ui,sans-serif;padding:8px 2px;cursor:pointer}#days b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}#days span{display:block}#days.few button{flex:1 1 0;width:auto;max-width:90px}#days.few{gap:6px}#days [aria-pressed=true]{background:var(--ink);color:var(--top);position:sticky;left:0;right:0;z-index:1;box-shadow:0 0 0 3px var(--top)}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #none{margin:12px 0 0}#wx{margin-top:12px;max-width:620px;border:solid var(--night);border-width:2px 0}summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(225deg);margin-top:4px}
@@ -30,30 +29,29 @@ dl,dd{margin:0}#rates{display:flex;justify-content:space-between;gap:6px;padding
 .q-g{--c:light-dark(#2b5f3b,#93c29c);--b:light-dark(#6a9f7a,#93c29c)}.q-b{--c:light-dark(#2c4c80,#94b4da);--b:light-dark(#6f93bf,#94b4da)}.q-y{--c:light-dark(#6a4f00,#dcc484);--b:light-dark(#cfae58,#dcc484)}.q-r{--c:light-dark(#8c2a2f,#dd9491);--b:light-dark(#c27672,#dd9491)}.q{color:var(--c,inherit)}.r{color:var(--red)}
 section{padding-top:30px}h2{font-size:30px;margin-bottom:6px}
 .a{display:grid;grid-template-columns:108px 1fr auto;gap:2px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.a:last-child{border:0}.a h3{font-size:22px}.a>.n{font-size:28px;min-width:28px;text-align:right}
-.p{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.p i{height:14px;border-radius:3px;background:var(--track)}.p .on,.m i{background:var(--b)}
+.p{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.p i{height:14px;border-radius:3px;background:var(--track)}.p .on{background:var(--b)}
 .a p{grid-column:1/-1;margin:4px 0 0;color:var(--soft);font-size:15px}.a p b{color:var(--ink);font-weight:600}.a p .r{color:var(--red)}
 .st{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:8px}@media(min-width:700px){.st{grid-template-columns:repeat(4,1fr)}}dt{font-size:14px}.st dt,.st small{color:var(--soft)}.st .n{font-size:23px;display:block}.st small{display:block;font-size:14px;line-height:1.2}
-.m{display:grid;grid-template-columns:1fr 62px 1fr;gap:3px 8px;align-items:center;margin-top:10px}.m button{all:unset;cursor:pointer;text-align:center;font-size:14px;font-weight:600;min-height:36px;display:grid;place-content:center}.m button:focus-visible{outline:3px solid var(--red)}.m div{height:22px;background:var(--track);border-radius:3px;display:flex}.m .l{justify-content:flex-end}.m div span{font-size:14px;line-height:22px;padding-inline:8px;font-weight:600}.m i{border-radius:3px;height:100%}.m strong{font:700 20px "Barlow Condensed",sans-serif}.m strong:first-child{text-align:right}
-#nights td,#nights th{border-bottom:1px solid var(--line);padding:8px 2px}#nights .n{font-size:22px}
+#rot button{all:unset;cursor:pointer;min-height:34px;display:flex;align-items:center}#rot button:focus-visible{outline:3px solid var(--red)}.k{margin:0 0 6px;color:var(--soft);font-size:15px}#nights td,#nights th,#rot td,#rot th{border-bottom:1px solid var(--line);padding:8px 2px}#nights .n,#rot .n{font-size:22px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 32px;margin-top:12px}.two h3{font-size:20px}.c{display:block;width:100%;height:150px;margin-top:8px}.c text{font:500 13px Barlow,system-ui,sans-serif;fill:var(--soft)}.c .v{fill:var(--ink);font-weight:600}
 #info{padding-bottom:48px}#info details{border-top:1px solid var(--line)}#info summary{padding:13px 0;font:700 21px "Barlow Condensed",sans-serif}#info p,#info ul{margin:0 0 12px}ul{padding-left:20px}li{margin-bottom:6px}a{color:inherit}
 </style></head><body>
-<header><div class="w"><div class="top"><div><h1>Camp and ride</h1><small id="src" role="status">Loading forecast</small></div><div id="place" role="group" aria-label="Weather for"><button data-p="taupo">Taupō</button><button data-p="rotorua">Rotorua</button></div></div></div>
+<header><div class="w"><div class="top"><div><h1>Taupō camping</h1><small id="src" role="status">Loading forecast</small></div></div></div>
 <div id="days" role="group" aria-label="Choose a day"></div>
 <div class="w"><p id="none" hidden>No forecast for this day yet.</p><details id="wx"><summary><span id="wxs"></span></summary><table id="wxt"></table><p id="wxn"></p></details>
 <dl id="rates" aria-label="Ratings out of 10"></dl></div>
 <svg id="scene" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="720"></svg><p id="read"></p></header>
 <main class="w">
 <section><h2>Ratings</h2><div id="acts"></div></section>
-<section><h2>Riding, both towns</h2><div id="mirror" class="m"></div></section>
+<section><h2>Rotorua day ride</h2><p class="k">Rotorua weather from 10 am to 5 pm, with the ride rating for each town.</p><table id="rot"></table></section>
 <section><h2>Nights in the tent</h2><table id="nights"></table></section>
-<section><h2>Rain and wind ahead</h2><div class="two"><div><h3 id="hr"></h3><svg class="c" id="cr" role="img" aria-label="Rain by day"></svg></div><div><h3 id="hw"></h3><svg class="c" id="cw" role="img" aria-label="Wind and gusts by day"></svg></div></div></section>
+<section><h2>Rain and wind ahead</h2><div class="two"><div><h3>Rain, mm</h3><svg class="c" id="cr" role="img" aria-label="Rain by day"></svg></div><div><h3>Wind and gusts, km/h</h3><svg class="c" id="cw" role="img" aria-label="Wind and gusts by day"></svg></div></div></section>
 <section id="info"><h2>More information</h2>
 <details><summary>Safety</summary><p>These are a guide, not a safety clearance. Check <a href="https://www.metservice.com/warnings/home">MetService warnings</a>, which this app cannot see, and the trail status before riding. Stay out of the forest in strong wind, and off the water in thunder.</p></details>
 <details><summary>How the ratings work</summary><p>Each rating starts at 10 and covers the best window of the day. Green is 8 to 10, blue is 6 or 7, yellow is 4 or 5 and red is 1 to 3. Thunder, or gusts of 75 km/h, brings any rating down to 1.</p></details>
 <details><summary>Ride</summary><ul><li>The best 3 hours between 8 am and 6 pm in Taupō, or 10 am and 5 pm in Rotorua to allow for the drive.</li><li>Showers cost a little and steady rain a lot: above 0.5, 2, 5 or 10 mm during the ride takes off 1, 2, 5 or 7.</li><li>Rain in the 24 hours before above 5, 15 or 30 mm takes off 1, 2 or 3.</li><li>Gusts above 35, 50 or 60 km/h take off 1, 3 or 5. Heat above 25, 28 or 31° takes off 1, 2 or 4.</li><li>One weather rating for each town. Trails are your choice.</li></ul></details>
 <details><summary>Swim</summary><ul><li>The best 2 hours between 9 am and 7 pm, for heated outdoor pools and slides.</li><li>Wind above 15, 25 or 35 km/h takes off 1, 3 or 5. UV of 8 or more takes off 1, and 11 or more takes off 2.</li><li>The water is warm, so cool air counts less: under 20 or 16° takes off 1 or 2.</li><li>Rain above 0.5, 2 or 5 mm takes off 1, 2 or 4. More than 60% cloud takes off 1.</li></ul></details>
-<details><summary>Camp</summary><ul><li>Overnight, 8 pm to 8 am.</li><li>Rain above 1, 5 or 15 mm takes off 1, 3 or 5. Gusts above 35, 50 or 65 km/h take off 1, 3 or 5.</li><li>A night below 12 or 8° takes off 1 or 2.</li></ul></details>
+<details><summary>Camp</summary><ul><li>Overnight, 8 pm to 8 am. When the link names your days, the last one rates the morning for packing up, 6 to 10 am.</li><li>Rain above 1, 5 or 15 mm takes off 1, 3 or 5. Gusts above 35, 50 or 65 km/h take off 1, 3 or 5.</li><li>A night below 12 or 8° takes off 1 or 2.</li></ul></details>
 <details><summary>When forecasts disagree</summary><p>Two forecasts are compared. When they are 5 mm of rain or 18 km/h of wind apart, the app shows both figures. Ratings use the higher one. Days further ahead disagree more, so look again closer to the time.</p></details>
 <details><summary>Where the data comes from</summary><p id="prov"></p><p>Sun hours are worked out from cloud cover. <a href="https://open-meteo.com/">Open-Meteo</a> and <a href="https://api.met.no/">MET Norway</a> data are used under CC BY 4.0.</p></details>
 </section></main>
@@ -69,7 +67,7 @@ const LIMITS={
  // Hours are the earliest start and latest finish. Each list is [limits],[points off]. Points come off 10.
  ride:{len:3,hours:{taupo:[8,18],rotorua:[10,17]},rain:[[.5,2,5,10],[1,2,5,7]],before:[[5,15,30],[1,2,3]],gust:[[35,50,60],[1,3,5]],hot:[[25,28,31],[1,2,4]]},
  swim:{len:2,hours:[9,19],cool:[[20,16],[1,2]],wind:[[15,25,35],[1,3,5]],rain:[[.5,2,5],[1,2,4]],cloud:[[60],[1]],uv:[[7.5,10.5],[1,2]]},
- camp:{night:[20,8],rain:[[1,5,15],[1,3,5]],gust:[[35,50,65],[1,3,5]],cold:[[12,8],[1,2]]}};
+ camp:{night:[20,8],pack:[6,10],rain:[[1,5,15],[1,3,5]],gust:[[35,50,65],[1,3,5]],cold:[[12,8],[1,2]]}};
 const H=36e5,D=864e5;
 // Every time is NZ wall-clock held as if it were UTC, so a phone in any time zone shows local time.
 const P=s=>Date.parse(s+'Z');
@@ -80,6 +78,10 @@ const dn=d=>d==null?'':DIRS[Math.round(d/22.5)%16];
 const fmt=(t,o)=>new Intl.DateTimeFormat('en-NZ',{timeZone:'UTC',...o}).format(t);
 const tm=t=>{const d=new Date(Math.round(t/6e4)*6e4),h=d.getUTCHours(),m=d.getUTCMinutes();return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm')};
 const span=(a,b)=>{const x=tm(a),y=tm(b);return (x.slice(-2)===y.slice(-2)&&b-a<12*H?x.slice(0,-3):x)+' to '+y};
+// A link can name the days to show, such as #feb10-14 or #jan30-feb2. The nearest such dates are used. No dates gives the days ahead.
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+function daysIn(hash,N){const q=/^#([a-z]{3})(\d{1,2})-([a-z]{3})?(\d{1,2})$/i.exec(hash||'');if(!q)return null;const m=MON.indexOf(q[1].toLowerCase()),n=q[3]?MON.indexOf(q[3].toLowerCase()):m;if(m<0||n<0)return null;
+ const y=new Date(N).getUTCFullYear(),all=[y-1,y,y+1].map(y=>[Date.UTC(y,m,+q[2]),Date.UTC(n<m?y+1:y,n,+q[4])]),r=all.reduce((a,b)=>Math.abs(b[0]-N)<Math.abs(a[0]-N)?b:a);return r[1]>=r[0]&&r[1]-r[0]<=13*D?r:null}
 const max=a=>a.length?Math.max(...a):null,min=a=>a.length?Math.min(...a):null,sum=a=>a.reduce((x,y)=>x+y,0);
 const over=(v,[l,o])=>{let p=0;l.forEach((x,i)=>{if(v>x)p=o[i]});return p};
 const under=(v,[l,o])=>{let p=0;l.forEach((x,i)=>{if(v<x)p=o[i]});return p};
@@ -113,7 +115,7 @@ function readMet(j){const s=j.properties.timeseries.map(x=>({t:nz(x.time),d:x.da
    o.push({t:a.t+k*H,temp,lo:temp,feel:mix('apparent_air_temperature'),r1:rain,r2:null,rain,chance:null,code:SYM(q?.summary?.symbol_code),cloud:mix('cloud_area_fraction'),w1:w,w2:null,wind:w,wdir:(f<.5?a:b).d.wind_from_direction,gust:w*1.5,uv:a.d.ultraviolet_index_clear_sky??null})}});return o}
 
 // ---- Ratings, 1 to 10. A warning rates 1. ----
-function world(rowsBy,N){
+function world(rowsBy,N,stay){
  const by={};for(const p in PLACE){by[p]={};(rowsBy[p]||[]).forEach(r=>by[p][r.t]=r)}
  const rows=(p,a,b)=>{const o=[];for(let t=a;t<b;t+=H)if(by[p][t])o.push(by[p][t]);return o};
  const col=(R,k)=>R.map(r=>r[k]).filter(x=>x!=null);
@@ -132,8 +134,8 @@ function world(rowsBy,N){
    return finish(c,over(c.rain[1],L.rain)+over(b[1]??0,L.before)+over(c.gust,L.gust)+over(c.temp,L.hot),[rainF(c),['Rain, day before',rainT(b),''],gusts(c),['Temp',deg(c.temp),sunny(c)+(c.uv==null?'':', UV '+Math.round(c.uv))]])},
   swim(p,x,y){const c=cond(p,x,y),L=LIMITS.swim;if(!c)return null;
    return finish(c,under(c.temp,L.cool)+over(c.wind[1],L.wind)+over(c.rain[1],L.rain)+over(c.cloud??0,L.cloud)+over(c.uv??0,L.uv),[['Air temp',deg(c.temp),sunny(c)],rainF(c),gusts(c),['UV',c.uv==null?'–':Math.round(c.uv),c.uv==null?'':uvWord(c.uv)]])},
-  camp(p,x,y){const c=cond(p,x,y),L=LIMITS.camp;if(!c)return null;
-   return finish(c,over(c.rain[1],L.rain)+over(c.gust,L.gust)+under(c.low,L.cold),[['Low',deg(c.low),'feels '+deg(c.feel)],rainF(c),['Gusts',Math.round(c.gust)+' km/h',''],morning(p,y)])}};
+  camp(p,x,y,pack){const c=cond(p,x,y),L=LIMITS.camp;if(!c)return null;
+   return finish(c,over(c.rain[1],L.rain)+over(c.gust,L.gust)+(pack?0:under(c.low,L.cold)),[pack?['Temp',deg(c.temp),sunny(c)]:['Low',deg(c.low),'feels '+deg(c.feel)],rainF(c),['Gusts',Math.round(c.gust)+' km/h',''],pack?['Wind',windT(c.wind),dn(c.wdir)]:morning(p,y)])}};
  const morning=(p,y)=>{const c=cond(p,y-2*H,y+2*H);return['Morning',c?rainT(c.rain):'–',c&&c.rain[1]<.2?'6 to 10 am, dry to pack up':'6 to 10 am']};
  // Best window of the hours left in the day; earlier wins a tie only if it is also the drier one
  function best(kind,p,t0,len,[a,b]){const all=[];for(let h=a;h+len<=b;h++){const x=t0+h*H,y=x+len*H;all.push({x,y,p,r:null,...(rate[kind](p,x,y)||{notes:[]})})}
@@ -143,21 +145,28 @@ function world(rowsBy,N){
  // Rain only names the sky if it matters, otherwise the middle hour by cloud
  function skyOf(R){const s=R.filter(h=>h.code!=null);if(!s.length)return null;const wet=s.filter(h=>h.code>=51),top=max(s.map(h=>h.code));
   return top>=95||wet.length*2>=s.length?top:sum(wet.map(h=>h.rain||0))>=.5?80:s.map(h=>h.code>=51?3:h.code).sort((x,y)=>x-y)[s.length>>1]}
- function day(t0){const C=LIMITS.camp,x=t0+C.night[0]*H,y=t0+D+C.night[1]*H,L=LIMITS.ride;
-  const d={t0,v:{},a:{rt:best('ride','taupo',t0,L.len,L.hours.taupo),rr:best('ride','rotorua',t0,L.len,L.hours.rotorua),swim:best('swim','taupo',t0,LIMITS.swim.len,LIMITS.swim.hours),camp:{x,y,p:'taupo',r:null,over:N>=y,...(rate.camp('taupo',x,y)||{notes:[]})}}};
-  for(const p in PLACE){const s=sun(t0,PLACE[p]),R=rows(p,t0,t0+D),c=cond(p,t0,t0+D),light=R.filter(r=>r.t>=s.sr-H/2&&r.t<s.ss-H/2&&r.cloud!=null);
-   d.v[p]={...s,hr:[...Array(24).keys()].map(i=>by[p][t0+i*H]||{t:t0+i*H}),c,min:min(col(R,'temp')),chance:max(col(R,'chance')),sky:skyOf(R.filter(r=>r.t>=t0+8*H&&r.t<=t0+19*H)),
+ function day(t0){const C=LIMITS.camp,last=!!stay&&t0===stay[1],x=t0+(last?C.pack[0]:C.night[0])*H,y=last?t0+C.pack[1]*H:t0+D+C.night[1]*H,L=LIMITS.ride;
+  const d={t0,last,v:{},a:{rt:best('ride','taupo',t0,L.len,L.hours.taupo),rr:best('ride','rotorua',t0,L.len,L.hours.rotorua),swim:best('swim','taupo',t0,LIMITS.swim.len,LIMITS.swim.hours),camp:{x,y,p:'taupo',r:null,over:N>=y,...(rate.camp('taupo',x,y,last)||{notes:[]})}}};
+  // Rotorua is a day ride, so only its riding hours count
+  const [ra,rb]=L.hours.rotorua;d.rot={c:cond('rotorua',t0+ra*H,t0+rb*H),sky:skyOf(rows('rotorua',t0+ra*H,t0+rb*H))};
+  {const p='taupo',s=sun(t0,PLACE[p]),R=rows(p,t0,t0+D),c=cond(p,t0,t0+D),light=R.filter(r=>r.t>=s.sr-H/2&&r.t<s.ss-H/2&&r.cloud!=null);
+   d.v={...s,hr:[...Array(24).keys()].map(i=>by[p][t0+i*H]||{t:t0+i*H}),c,min:min(col(R,'temp')),chance:max(col(R,'chance')),sky:skyOf(R.filter(r=>r.t>=t0+8*H&&r.t<=t0+19*H)),
     // Hours of sun, from cloud cover: the forecasts' own sunshine totals stay high on fully cloudy days
     sun:light.length>=10?sum(light.map(r=>1-r.cloud/100)):null}}
   return d}
- const t0=Math.floor(N/D)*D,days=[...Array(AHEAD).keys()].map(i=>day(t0+i*D)),n=days.findLastIndex(d=>d.v.taupo.c||d.v.rotorua.c);return{days:days.slice(0,Math.max(1,n+1)),uvWord}}
+ if(stay){const days=[];for(let t=stay[0];t<=stay[1];t+=D)days.push(day(t));return{days,uvWord}}
+ const t0=Math.floor(N/D)*D,days=[...Array(AHEAD).keys()].map(i=>day(t0+i*D)),n=days.findLastIndex(d=>d.v.c||d.rot.c);return{days:days.slice(0,Math.max(1,n+1)),uvWord}}
 
 const $=i=>document.getElementById(i),KEY='taupo-1',now=()=>nz(Date.now()),T0=()=>Math.floor(now()/D)*D;
 const A=['rt','rr','swim','camp'],NAME={rt:'Ride Taupō',rr:'Ride Rotorua',swim:'Swim',camp:'Camp'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let fc=JSON.parse($('snap').textContent),isLive=false,DAYS=[],sel=0,place='taupo',uvWord;
+let fc=JSON.parse($('snap').textContent),isLive=false,DAYS=[],sel=null,STAY=null,uvWord;
 try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&c.at>fc.at&&c.rows?.taupo&&c.rows?.rotorua)fc=c}catch{}
-function build(){({days:DAYS,uvWord}=world(fc.rows,now()));sel=Math.min(sel,DAYS.length-1)}
+// Days named in the link are remembered on this phone, for the home screen. #all goes back to the days ahead.
+function readLink(){let h=location.hash;try{if(h==='#all')localStorage.removeItem('taupo-days');else if(daysIn(h,now()))localStorage.setItem('taupo-days',h);else h=localStorage.getItem('taupo-days')}catch{}STAY=daysIn(h,now());sel=null;
+ // An iPhone saves the manifest's plain address, so drop it there and the full link is saved instead
+ if(STAY&&'standalone'in navigator)document.querySelector('link[rel=manifest]')?.remove()}
+function build(){({days:DAYS,uvWord}=world(fc.rows,now(),STAY));if(sel==null)sel=Math.max(0,DAYS.findIndex(d=>d.t0===T0()));sel=Math.min(sel,DAYS.length-1)}
 const tier=n=>n==null?'':n>7?'q-g':n>5?'q-b':n>3?'q-y':'q-r',hue=n=>`<span class="q ${tier(n)}">${n??'–'}</span>`;
 const wx=x=>x==null?'No forecast':x>=95?'Thunderstorms':x>=80?'Showers':x>=61?'Rain':x>=51?'Light rain':x>=45?'Fog':x>=3?'Cloudy':x>=2?'Part cloud':x>=1?'Mostly fine':'Fine';
 const CLD='<path d="M7 19h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 10.6 4.2 4.2 0 0 0 7 19Z"/>',CLR='<path d="M7 15h10a3.6 3.6 0 0 0 .5-7.15A5 5 0 0 0 7.9 7.4 3.8 3.8 0 0 0 7 15Z"/>';
@@ -165,10 +174,9 @@ const ICON={sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2
 const icon=x=>x==null?'':`<svg class="ic" viewBox="0 0 24 24" role="img" aria-label="${wx(x)}">${ICON[x>=95?'storm':x>=51?'rain':x>=45?'fog':x>=3?'cloud':x>=2?'part':'sun']}</svg>`;
 const dayName=d=>fmt(d.t0,{weekday:'short'})+' '+fmt(d.t0,{day:'numeric'});
 function draw(){
- const d=DAYS[sel],v=d.v[place],c=v.c;
+ const d=DAYS[sel],v=d.v,c=v.c;
  $('src').textContent=isLive?'Live, updated '+tm(fc.at):'Not live: forecast from '+fmt(fc.at,{day:'numeric',month:'short'})+', '+tm(fc.at);
- document.querySelectorAll('#place button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===place));
- $('days').innerHTML=DAYS.map((x,i)=>{const w=x.v[place];return`<button id="d${i}" aria-pressed="${i===sel}">${x.t0===T0()?'Today':fmt(x.t0,{weekday:'short'})}<b>${fmt(x.t0,{day:'numeric'})}</b>${icon(w.sky)}<span>${w.c?deg(w.c.temp):'–'}</span></button>`}).join('');
+ $('days').className=DAYS.length<8?'few':'';$('days').innerHTML=DAYS.map((x,i)=>{const w=x.v;return`<button id="d${i}" aria-pressed="${i===sel}">${x.t0===T0()?'Today':fmt(x.t0,{weekday:'short'})}<b>${fmt(x.t0,{day:'numeric'})}</b>${icon(w.sky)}<span>${w.c?deg(w.c.temp):'–'}</span></button>`}).join('');
  const cell=(a,b)=>`<span><b>${a}</b>${b}</span>`;
  $('wx').hidden=!c;$('none').hidden=!!c;
  if(c){$('wxs').innerHTML=cell(`${Math.round(v.min)}–${deg(c.temp)}`,wx(v.sky))+cell(rainT(c.rain,'–'),c.rain[0]!=null?'Unsettled':v.chance!=null?v.chance+'% chance':'Rain')+cell(windT(c.wind,'–'),'Gusts '+Math.round(c.gust))+cell(v.sun==null?'–':Math.round(v.sun)+' h sun',c.uv==null?'No UV yet':'UV '+Math.round(c.uv)+' '+uvWord(c.uv));
@@ -176,27 +184,25 @@ function draw(){
   $('wxt').innerHTML=`<tr><td></td>${T.map(h=>`<th scope="col">${tm(h.t)}</th>`).join('')}</tr>`+tr('Sky','code',h=>icon(h.code))+tr('Temp','temp',h=>deg(h.temp))+tr('Rain, mm','rain',h=>mm(h.rain))+tr('Chance','chance',h=>h.chance+'%')+tr('Wind','wind',h=>`${Math.round(h.wind)}<small>${dn(h.wdir)}</small>`)+tr('Gusts','gust',h=>Math.round(h.gust))+tr('Cloud','cloud',h=>Math.round(h.cloud)+'%')+tr('UV','uv',h=>Math.round(h.uv));
   $('wxn').textContent=[c.rain[0]!=null&&`Rain forecasts disagree: ${rainT(c.rain)} for the day.`,c.wind[0]!=null&&`Wind forecasts disagree: highest ${windT(c.wind)}.`,fc.src==='met'&&'Gusts are an estimate.'].filter(Boolean).join(' ');$('wxn').hidden=!$('wxn').textContent}
  $('rates').innerHTML=A.map(a=>`<div><dt>${NAME[a]}</dt><dd>${hue(d.a[a].r)}</dd></div>`).join('');
- $('acts').innerHTML=A.map(a=>{const x=d.a[a],when=(a==='camp'?'Overnight, ':'')+span(x.x,x.y);
+ $('acts').innerHTML=A.map(a=>{const x=d.a[a],when=(a==='camp'?d.last?'Packing up, ':'Overnight, ':'')+span(x.x,x.y);
   const line=[`<b>${when}</b>${x.over?' (passed)':''}`,x.stop&&`<b class="r">${esc(x.stop)}</b>`,x.r==null&&!x.over&&'No forecast yet',...x.notes.map(s=>`<b>${s}</b>`)].filter(Boolean).join('. ')+'.';
   return`<div class="a ${tier(x.r)}"><h3>${NAME[a]}</h3><div class="p" role="img" aria-label="${x.r==null?'No rating':x.r+' out of 10'}">${[...Array(10).keys()].map(i=>`<i class="${x.r!=null&&i<x.r?'on':''}"></i>`).join('')}</div><span class="n">${hue(x.r)}</span><p>${line}</p>${x.stats?`<dl class="st">${x.stats.map(([k,q,s])=>`<div><dt>${k}</dt><dd><span class="n">${q}</span>${s?`<small>${s}</small>`:''}</dd></div>`).join('')}</dl>`:''}</div>`}).join('');
- const bar=(x,flip)=>{const i=x.r==null?'':`<i class="${tier(x.r)}" style="width:${x.r*8.5}%"></i>`,n=`<span class="q ${tier(x.r)}">${x.r??'–'}</span>`;return flip?n+i:i+n};
- $('mirror').innerHTML='<strong>Taupō</strong><span></span><strong>Rotorua</strong>'+DAYS.map((x,i)=>`<div class="l">${bar(x.a.rt,1)}</div><button data-i="${i}">${dayName(x)}</button><div>${bar(x.a.rr)}</div>`).join('');
- $('nights').innerHTML='<tr><th scope="col">Night</th><th scope="col">Low</th><th scope="col">Rain</th><th scope="col">Gusts</th><th scope="col">Camp</th></tr>'+DAYS.filter(x=>x.a.camp.r!=null).map(x=>{const s=x.a.camp.stats;return`<tr><th scope="row">${dayName(x)}</th>${s?`<td>${s[0][1]}</td><td>${s[1][1]}</td><td>${s[2][1].replace(' km/h','')}</td>`:'<td>–</td><td>–</td><td>–</td>'}<td class="n">${hue(x.a.camp.r)}</td></tr>`}).join('');
- $('hr').textContent=`Rain in ${PLACE[place].name}, mm`;$('hw').textContent=`Wind and gusts in ${PLACE[place].name}, km/h`;
- bars('cr',x=>x.v[place].c&&{hi:x.v[place].c.rain[1],lo:x.v[place].c.rain[0]},10,mm);bars('cw',x=>x.v[place].c&&{hi:x.v[place].c.wind[1],top:x.v[place].c.gust},40,Math.round);
+ $('rot').innerHTML='<tr><th scope="col">Day</th><th scope="col">Sky</th><th scope="col">Temp</th><th scope="col">Rain</th><th scope="col">Gusts</th><th scope="col">Rotorua</th><th scope="col">Taupō</th></tr>'+DAYS.map((x,i)=>{const{c,sky}=x.rot;return`<tr><th scope="row"><button data-i="${i}">${dayName(x)}</button></th>${c?`<td>${icon(sky)}</td><td>${deg(c.temp)}</td><td>${rainT(c.rain,'–')}</td><td>${Math.round(c.gust)}</td>`:'<td>–</td>'.repeat(4)}<td class="n">${hue(x.a.rr.r)}</td><td class="n">${hue(x.a.rt.r)}</td></tr>`}).join('');
+ $('nights').innerHTML='<tr><th scope="col">Night</th><th scope="col">Low</th><th scope="col">Rain</th><th scope="col">Gusts</th><th scope="col">Camp</th></tr>'+DAYS.filter(x=>STAY?!x.last:x.a.camp.r!=null).map(x=>{const s=x.a.camp.stats;return`<tr><th scope="row">${dayName(x)}</th>${s?`<td>${s[0][1]}</td><td>${s[1][1]}</td><td>${s[2][1].replace(' km/h','')}</td>`:'<td>–</td><td>–</td><td>–</td>'}<td class="n">${hue(x.a.camp.r)}</td></tr>`}).join('');
+ bars('cr',x=>x.v.c&&{hi:x.v.c.rain[1],lo:x.v.c.rain[0]},10,mm);bars('cw',x=>x.v.c&&{hi:x.v.c.wind[1],top:x.v.c.gust},40,Math.round);
  $('prov').textContent=(isLive?'Live now. ':'This copy could not reach live data, so it is showing a saved forecast. ')+(fc.src==='met'?'Weather is from MET Norway, which gives no gusts here, so gusts are the average wind plus 50%. It has no past rain either.':'Weather is the GFS and ECMWF forecasts from Open-Meteo.');
  scene(d)}
 // The day chart: activity windows, temperature, then sun, rain and wind on one time axis
 let geo=null,cur=null;
 function scene(d){
- const el=$('scene'),v=d.v[place],W=el.clientWidth;if(!W)return;
- const G=W<600?62:100,X=t=>G+(t-d.t0)/D*(W-G),list=place==='taupo'?['rt','swim','camp']:['rr'],S0=12+list.length*26,TB=S0+150,row=52,Ht=TB+3*row+24,end=d.t0+D;
+ const el=$('scene'),v=d.v,W=el.clientWidth;if(!W)return;
+ const G=W<600?62:100,X=t=>G+(t-d.t0)/D*(W-G),list=['rt','swim','camp'],S0=12+list.length*26,TB=S0+150,row=52,Ht=TB+3*row+24,end=d.t0+D;
  el.style.height=Ht+'px';el.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
  const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`,sr=X(v.sr),ss=X(v.ss),N=now(),today=N>=d.t0&&N<end;
  let g=`<rect width="${W}" height="${Ht}" fill="var(--sky)"/><rect width="${sr}" height="${TB}" fill="var(--night)"/><rect x="${ss}" width="${W-ss}" height="${TB}" fill="var(--night)"/>`;
  list.forEach((a,i)=>{const q=d.a[a],y=10+i*26,x1=X(q.x),x2=Math.min(W,X(q.y)),n=a==='camp'?'Camp':a==='swim'?'Swim':'Ride';
   g+=tx(12,y+15,n)+`<rect x="${x1}" y="${y}" width="${x2-x1}" height="20" rx="4" fill="var(--bar)" opacity="${q.over?.45:1}"/>`+tx((x1+x2)/2,y+15,q.r??'–','class="v" text-anchor="middle"');
-  const s=a==='camp'?'from '+tm(q.x):span(q.x,q.y);
+  const s=a==='camp'&&!d.last?'from '+tm(q.x):span(q.x,q.y);
   g+=x1-G>W-x2?tx(x1-6,y+15,s,'text-anchor="end"'):tx(x2+6,y+15,s)});
  g+=tx(sr-5,S0+18,tm(v.sr),'text-anchor="end"')+tx(ss+5,S0+18,tm(v.ss).replace(' pm',''));
  // Temperature as a hill line
@@ -217,7 +223,7 @@ function scene(d){
   if(n==='Rain'&&(f(pk)??0)<.2)g+=tx(G+6,b-8,f(pk)==null?'No forecast yet':'Dry','class="t"')});
  if(today){const x=X(N);g+=`<path d="M${x} ${S0}V${TB}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 4"/>`+tx(x>W-50?x-5:x+5,S0+34,'Now',x>W-50?'text-anchor="end"':'')}
  el.innerHTML=g+'<g id="cur"></g>';geo={d,v,W,G,Ht};
- el.setAttribute('aria-label',`${PLACE[place].name}, time of day`);
+ el.setAttribute('aria-label',`Taupō, time of day`);
  if(cur!=null&&(cur<d.t0||cur>=end))cur=null;readout()}
 function readout(){const{d,v,W,G,Ht}=geo;if(cur==null){$('read').textContent='Slide along the chart to see any time.';$('cur').innerHTML='';$('scene').setAttribute('aria-valuetext','No time chosen');return}
  const h=v.hr[Math.min(23,Math.floor((cur-d.t0)/H))],x=G+(cur-d.t0)/D*(W-G),s=h.temp==null?'No forecast yet':`${deg(h.temp)}, ${h.rain<.05?'dry':h.rain.toFixed(1)+' mm'}, wind ${Math.round(h.wind)} ${dn(h.wdir)}, gusts ${Math.round(h.gust)}`;
@@ -235,19 +241,21 @@ function bars(id,f,least,lab){const el=$(id),W=el.clientWidth,h=150,b=h-24;if(!W
   return t(h-6,fmt(x.t0,{day:'numeric'}))+(!q?t(b-6,'–'):`<rect x="${cx-bw/2}" width="${bw}" y="${Y(q.hi)}" height="${b-Y(q.hi)}" fill="var(--fill)" opacity="${q.lo!=null?.45:1}"/>`+(q.lo!=null?`<rect x="${cx-bw/2}" width="${bw}" y="${Y(q.lo)}" height="${b-Y(q.lo)}" fill="var(--fill)"/>`:'')+(q.top?`<path d="M${cx-bw/2} ${Y(q.top)}h${bw}" stroke="var(--soft)" stroke-width="3"/>`:'')+t(Y(q.top||q.hi)-6,lab(q.top||q.hi),'v'))}).join('')}
 const pick=i=>{sel=i;draw();$('d'+i).focus({preventScroll:true})};
 $('days').onclick=e=>{const b=e.target.closest('button');if(b){const s=$('days').scrollLeft;pick(+b.id.slice(1));$('days').scrollLeft=s}};
-$('mirror').onclick=e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
-$('place').onclick=e=>{const b=e.target.closest('button');if(b){place=b.dataset.p;draw()}};
+$('rot').onclick=e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+// Yesterday to the end of the days shown. The forecast reaches 15 days past today, so a later day waits.
+const iso=t=>new Date(t).toISOString().slice(0,10),range=()=>STAY&&STAY[0]-D<=T0()+14*D?`start_date=${iso(STAY[0]-D)}&end_date=${iso(Math.min(STAY[1]+D,T0()+14*D))}`:`past_days=1&forecast_days=${AHEAD+1}`;
 let busy=false;
 async function load(){if(busy)return;busy=true;
  try{const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}},ps=Object.entries(PLACE),each=k=>ps.map(p=>p[1][k]).join(',');
   let src='om',rows;
   // Yesterday is included for rain already on the trails
-  try{const j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${each('lat')}&longitude=${each('lon')}&timezone=Pacific%2FAuckland&past_days=1&forecast_days=${AHEAD+1}&wind_speed_unit=kmh&models=${MODELS}&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index`);rows=j.map(readOpenMeteo)}
+  try{const j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${each('lat')}&longitude=${each('lon')}&timezone=Pacific%2FAuckland&${range()}&wind_speed_unit=kmh&models=${MODELS}&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index`);rows=j.map(readOpenMeteo)}
   catch{src='met';rows=(await Promise.all(ps.map(([,p])=>get(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${p.lat}&lon=${p.lon}`)))).map(readMet)}
   fc={at:now(),src,rows:Object.fromEntries(ps.map(([k],i)=>[k,rows[i]]))};isLive=true;try{localStorage.setItem(KEY,JSON.stringify(fc))}catch{}
  }catch{isLive=false}
  busy=false;build();draw()}
-build();draw();load();
+readLink();build();draw();load();
+addEventListener('hashchange',()=>{readLink();build();draw();load()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){build();draw();if(!isLive||now()-fc.at>H)load()}});
 setInterval(()=>{if(isLive&&now()-fc.at>2*H)load();else{build();draw()}},6e5);
 let rw=0;const ro=new ResizeObserver(()=>{const w=$('scene').clientWidth;if(w!==rw){rw=w;draw()}});ro.observe(document.body);

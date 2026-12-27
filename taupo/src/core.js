@@ -7,7 +7,7 @@ const LIMITS={
  // Hours are the earliest start and latest finish. Each list is [limits],[points off]. Points come off 10.
  ride:{len:3,hours:{taupo:[8,18],rotorua:[10,17]},rain:[[.5,2,5,10],[1,2,5,7]],before:[[5,15,30],[1,2,3]],gust:[[35,50,60],[1,3,5]],hot:[[25,28,31],[1,2,4]]},
  swim:{len:2,hours:[9,19],cool:[[20,16],[1,2]],wind:[[15,25,35],[1,3,5]],rain:[[.5,2,5],[1,2,4]],cloud:[[60],[1]],uv:[[7.5,10.5],[1,2]]},
- camp:{night:[20,8],rain:[[1,5,15],[1,3,5]],gust:[[35,50,65],[1,3,5]],cold:[[12,8],[1,2]]}};
+ camp:{night:[20,8],pack:[6,10],rain:[[1,5,15],[1,3,5]],gust:[[35,50,65],[1,3,5]],cold:[[12,8],[1,2]]}};
 const H=36e5,D=864e5;
 // Every time is NZ wall-clock held as if it were UTC, so a phone in any time zone shows local time.
 const P=s=>Date.parse(s+'Z');
@@ -18,6 +18,10 @@ const dn=d=>d==null?'':DIRS[Math.round(d/22.5)%16];
 const fmt=(t,o)=>new Intl.DateTimeFormat('en-NZ',{timeZone:'UTC',...o}).format(t);
 const tm=t=>{const d=new Date(Math.round(t/6e4)*6e4),h=d.getUTCHours(),m=d.getUTCMinutes();return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm')};
 const span=(a,b)=>{const x=tm(a),y=tm(b);return (x.slice(-2)===y.slice(-2)&&b-a<12*H?x.slice(0,-3):x)+' to '+y};
+// A link can name the days to show, such as #feb10-14 or #jan30-feb2. The nearest such dates are used. No dates gives the days ahead.
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+function daysIn(hash,N){const q=/^#([a-z]{3})(\d{1,2})-([a-z]{3})?(\d{1,2})$/i.exec(hash||'');if(!q)return null;const m=MON.indexOf(q[1].toLowerCase()),n=q[3]?MON.indexOf(q[3].toLowerCase()):m;if(m<0||n<0)return null;
+ const y=new Date(N).getUTCFullYear(),all=[y-1,y,y+1].map(y=>[Date.UTC(y,m,+q[2]),Date.UTC(n<m?y+1:y,n,+q[4])]),r=all.reduce((a,b)=>Math.abs(b[0]-N)<Math.abs(a[0]-N)?b:a);return r[1]>=r[0]&&r[1]-r[0]<=13*D?r:null}
 const max=a=>a.length?Math.max(...a):null,min=a=>a.length?Math.min(...a):null,sum=a=>a.reduce((x,y)=>x+y,0);
 const over=(v,[l,o])=>{let p=0;l.forEach((x,i)=>{if(v>x)p=o[i]});return p};
 const under=(v,[l,o])=>{let p=0;l.forEach((x,i)=>{if(v<x)p=o[i]});return p};
@@ -51,7 +55,7 @@ function readMet(j){const s=j.properties.timeseries.map(x=>({t:nz(x.time),d:x.da
    o.push({t:a.t+k*H,temp,lo:temp,feel:mix('apparent_air_temperature'),r1:rain,r2:null,rain,chance:null,code:SYM(q?.summary?.symbol_code),cloud:mix('cloud_area_fraction'),w1:w,w2:null,wind:w,wdir:(f<.5?a:b).d.wind_from_direction,gust:w*1.5,uv:a.d.ultraviolet_index_clear_sky??null})}});return o}
 
 // ---- Ratings, 1 to 10. A warning rates 1. ----
-function world(rowsBy,N){
+function world(rowsBy,N,stay){
  const by={};for(const p in PLACE){by[p]={};(rowsBy[p]||[]).forEach(r=>by[p][r.t]=r)}
  const rows=(p,a,b)=>{const o=[];for(let t=a;t<b;t+=H)if(by[p][t])o.push(by[p][t]);return o};
  const col=(R,k)=>R.map(r=>r[k]).filter(x=>x!=null);
@@ -70,8 +74,8 @@ function world(rowsBy,N){
    return finish(c,over(c.rain[1],L.rain)+over(b[1]??0,L.before)+over(c.gust,L.gust)+over(c.temp,L.hot),[rainF(c),['Rain, day before',rainT(b),''],gusts(c),['Temp',deg(c.temp),sunny(c)+(c.uv==null?'':', UV '+Math.round(c.uv))]])},
   swim(p,x,y){const c=cond(p,x,y),L=LIMITS.swim;if(!c)return null;
    return finish(c,under(c.temp,L.cool)+over(c.wind[1],L.wind)+over(c.rain[1],L.rain)+over(c.cloud??0,L.cloud)+over(c.uv??0,L.uv),[['Air temp',deg(c.temp),sunny(c)],rainF(c),gusts(c),['UV',c.uv==null?'–':Math.round(c.uv),c.uv==null?'':uvWord(c.uv)]])},
-  camp(p,x,y){const c=cond(p,x,y),L=LIMITS.camp;if(!c)return null;
-   return finish(c,over(c.rain[1],L.rain)+over(c.gust,L.gust)+under(c.low,L.cold),[['Low',deg(c.low),'feels '+deg(c.feel)],rainF(c),['Gusts',Math.round(c.gust)+' km/h',''],morning(p,y)])}};
+  camp(p,x,y,pack){const c=cond(p,x,y),L=LIMITS.camp;if(!c)return null;
+   return finish(c,over(c.rain[1],L.rain)+over(c.gust,L.gust)+(pack?0:under(c.low,L.cold)),[pack?['Temp',deg(c.temp),sunny(c)]:['Low',deg(c.low),'feels '+deg(c.feel)],rainF(c),['Gusts',Math.round(c.gust)+' km/h',''],pack?['Wind',windT(c.wind),dn(c.wdir)]:morning(p,y)])}};
  const morning=(p,y)=>{const c=cond(p,y-2*H,y+2*H);return['Morning',c?rainT(c.rain):'–',c&&c.rain[1]<.2?'6 to 10 am, dry to pack up':'6 to 10 am']};
  // Best window of the hours left in the day; earlier wins a tie only if it is also the drier one
  function best(kind,p,t0,len,[a,b]){const all=[];for(let h=a;h+len<=b;h++){const x=t0+h*H,y=x+len*H;all.push({x,y,p,r:null,...(rate[kind](p,x,y)||{notes:[]})})}
@@ -81,11 +85,14 @@ function world(rowsBy,N){
  // Rain only names the sky if it matters, otherwise the middle hour by cloud
  function skyOf(R){const s=R.filter(h=>h.code!=null);if(!s.length)return null;const wet=s.filter(h=>h.code>=51),top=max(s.map(h=>h.code));
   return top>=95||wet.length*2>=s.length?top:sum(wet.map(h=>h.rain||0))>=.5?80:s.map(h=>h.code>=51?3:h.code).sort((x,y)=>x-y)[s.length>>1]}
- function day(t0){const C=LIMITS.camp,x=t0+C.night[0]*H,y=t0+D+C.night[1]*H,L=LIMITS.ride;
-  const d={t0,v:{},a:{rt:best('ride','taupo',t0,L.len,L.hours.taupo),rr:best('ride','rotorua',t0,L.len,L.hours.rotorua),swim:best('swim','taupo',t0,LIMITS.swim.len,LIMITS.swim.hours),camp:{x,y,p:'taupo',r:null,over:N>=y,...(rate.camp('taupo',x,y)||{notes:[]})}}};
-  for(const p in PLACE){const s=sun(t0,PLACE[p]),R=rows(p,t0,t0+D),c=cond(p,t0,t0+D),light=R.filter(r=>r.t>=s.sr-H/2&&r.t<s.ss-H/2&&r.cloud!=null);
-   d.v[p]={...s,hr:[...Array(24).keys()].map(i=>by[p][t0+i*H]||{t:t0+i*H}),c,min:min(col(R,'temp')),chance:max(col(R,'chance')),sky:skyOf(R.filter(r=>r.t>=t0+8*H&&r.t<=t0+19*H)),
+ function day(t0){const C=LIMITS.camp,last=!!stay&&t0===stay[1],x=t0+(last?C.pack[0]:C.night[0])*H,y=last?t0+C.pack[1]*H:t0+D+C.night[1]*H,L=LIMITS.ride;
+  const d={t0,last,v:{},a:{rt:best('ride','taupo',t0,L.len,L.hours.taupo),rr:best('ride','rotorua',t0,L.len,L.hours.rotorua),swim:best('swim','taupo',t0,LIMITS.swim.len,LIMITS.swim.hours),camp:{x,y,p:'taupo',r:null,over:N>=y,...(rate.camp('taupo',x,y,last)||{notes:[]})}}};
+  // Rotorua is a day ride, so only its riding hours count
+  const [ra,rb]=L.hours.rotorua;d.rot={c:cond('rotorua',t0+ra*H,t0+rb*H),sky:skyOf(rows('rotorua',t0+ra*H,t0+rb*H))};
+  {const p='taupo',s=sun(t0,PLACE[p]),R=rows(p,t0,t0+D),c=cond(p,t0,t0+D),light=R.filter(r=>r.t>=s.sr-H/2&&r.t<s.ss-H/2&&r.cloud!=null);
+   d.v={...s,hr:[...Array(24).keys()].map(i=>by[p][t0+i*H]||{t:t0+i*H}),c,min:min(col(R,'temp')),chance:max(col(R,'chance')),sky:skyOf(R.filter(r=>r.t>=t0+8*H&&r.t<=t0+19*H)),
     // Hours of sun, from cloud cover: the forecasts' own sunshine totals stay high on fully cloudy days
     sun:light.length>=10?sum(light.map(r=>1-r.cloud/100)):null}}
   return d}
- const t0=Math.floor(N/D)*D,days=[...Array(AHEAD).keys()].map(i=>day(t0+i*D)),n=days.findLastIndex(d=>d.v.taupo.c||d.v.rotorua.c);return{days:days.slice(0,Math.max(1,n+1)),uvWord}}
+ if(stay){const days=[];for(let t=stay[0];t<=stay[1];t+=D)days.push(day(t));return{days,uvWord}}
+ const t0=Math.floor(N/D)*D,days=[...Array(AHEAD).keys()].map(i=>day(t0+i*D)),n=days.findLastIndex(d=>d.v.c||d.rot.c);return{days:days.slice(0,Math.max(1,n+1)),uvWord}}
