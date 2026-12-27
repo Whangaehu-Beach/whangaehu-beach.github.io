@@ -3,7 +3,7 @@
 <title>Taupō camping weather</title>
 <meta name="description" content="The full weather forecast for camping in Taupō, day by day, with day rides in Rotorua">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taupō camping">
-<meta name="version" content="a73b54354a4a">
+<meta name="version" content="a9252576bd14">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b6fd0">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -23,7 +23,7 @@ th[scope=col]{font-size:13px;font-weight:600;line-height:1.15;padding-block:4px;
 /* Every day at a glance, with rain and wind charts beside it on a wide screen */
 #week tr{cursor:pointer}#week a{color:inherit;text-decoration:none;display:block}#week .today{background:rgba(255,255,255,.18)}#week tr:not(:first-child):hover{background:rgba(255,255,255,.12)}
 #week small{white-space:nowrap}#week th:first-child{width:21%;padding-left:4px}#week .ic{width:32px;height:32px}
-.charts{display:grid;gap:14px;margin-top:18px}.charts h3{font-size:19px}.c{display:block;width:100%;height:150px;margin-top:4px}.c text{font:500 13px Barlow,system-ui,sans-serif;fill:#fff}.c .v{font-weight:600}
+.charts{display:grid;gap:14px;margin-top:18px}.charts h3{font-size:19px}.c{display:block;width:100%;height:150px;margin-top:4px}.c text{font:500 13px Barlow,system-ui,sans-serif;fill:#fff}.c .v{font-weight:600}.c .in{font-weight:600;fill:var(--ink)}.key{font:600 13px Barlow,system-ui,sans-serif;margin-left:8px;white-space:nowrap}.key i{display:inline-block;width:12px;height:12px;background:var(--yellow);margin:0 5px 0 0;vertical-align:-1px}.key .g{width:16px;height:3px;background:var(--orange);margin-left:10px;vertical-align:4px}
 #each{display:grid;gap:30px 48px;margin-top:14px}article{scroll-margin-top:14px;outline:none}article h3{font-size:28px;color:var(--blue)}
 .f th[scope=row]{font-weight:600;width:24%}.h{font-size:14px;margin-top:2px}.h td,.h th{padding:3px 1px;white-space:nowrap}.h .ic{width:22px;height:22px}
 summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;min-height:44px}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 5px 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(225deg);margin-top:4px}article details{border-top:1px solid var(--line)}
@@ -35,7 +35,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-off
 @media(min-width:900px){.w{padding-inline:28px}h1{font-size:44px}.glance{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:44px;align-items:center}.charts{margin:0}#each{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}td b,th b{font-size:23px}}
 </style></head><body>
 <header><div class="w"><div class="top"><h1>Taupō camping</h1><span id="src" role="status">Loading forecast</span></div>
-<div class="glance"><table id="week"></table><div class="charts"><div><h3>Rain, mm</h3><svg class="c" id="cr" role="img" aria-label="Rain by day"></svg></div><div><h3>Wind and gusts, km/h</h3><svg class="c" id="cw" role="img" aria-label="Wind and gusts by day"></svg></div></div></div></div></header>
+<div class="glance"><table id="week"></table><div class="charts"><div><h3>Rain, mm</h3><svg class="c" id="cr" role="img" aria-label="Rain by day"></svg></div><div><h3>Wind, km/h <span class="key"><i></i>Highest wind <i class="g"></i>Highest gust</span></h3><svg class="c" id="cw" role="img" aria-label="Wind and gusts by day"></svg></div></div></div></div></header>
 <main>
 <section class="w"><h2>Day by day</h2><div id="each"></div></section>
 <section class="band"><div class="w two"><div><h2>Nights in the tent</h2><p class="k">8 pm to 8 am</p><table id="nights"></table></div><div><h2>Rotorua day ride</h2><p class="k">10 am to 5 pm</p><table id="rot"></table></div></div></section>
@@ -151,10 +151,10 @@ function draw(){
  $('nights').innerHTML=head('Night','Low','Rain, mm','Gusts','By morning')+DAYS.filter(d=>d.night&&(STAY||d.night.c)).map(d=>{const{c,morning:m}=d.night;return row(d.t0+NIGHT[1]*H<=N?'past':'',d.t0===T0()?'Tonight':dayName(d),c?cell(deg(c.low),'feels '+deg(c.feel))+cell(rainT(c.rain),chance(c))+cell(c.gust==null?'–':Math.round(c.gust),dn(c.wdir))+cell(m?m.rain[1]<.2?'Dry':rainT(m.rain)+' mm':'–',m?wx(m.sky):''):none(4))}).join('');
  $('rot').innerHTML=head('Day','','Temp','Rain, mm','Wind, km/h','UV')+DAYS.map(d=>{const c=d.rotorua;return row(d.t0+DAYRIDE[1]*H<=N?'past':'',dayName(d),c?`<td>${icon(c.sky)}<small>${wx(c.sky)}</small></td>`+cell(range(c))+cell(rainT(c.rain),chance(c))+cell(windT(c.wind),gust(c))+cell(c.uv==null?'–':Math.round(c.uv)):none(5))}).join('');
  $('prov').textContent=(isLive?'Live now. ':'This copy could not reach live data, so it is showing a saved forecast. ')+(fc.src==='met'?'Weather is from MET Norway, which gives no gusts here, so gusts are the average wind plus 50%.':'Weather is the GFS and ECMWF forecasts from Open-Meteo.')}
-// Daily bars. lo draws the lower forecast solid inside an outline of the higher one; top draws a gust mark.
+// Daily bars. lo draws the lower forecast solid inside an outline of the higher one; top draws a gust mark, with the wind figure on the bar.
 function bars(id,f,least,lab){const el=$(id),W=el.clientWidth,h=150,b=h-24;if(!W)return;const V=DAYS.map(f),mx=Math.max(least,...V.map(q=>q?Math.max(q.hi,q.top||0):0)),Y=x=>b-x/mx*(b-20),cw=W/DAYS.length,bw=Math.min(34,cw*.6);el.setAttribute('viewBox',`0 0 ${W} ${h}`);
  el.innerHTML=`<line x2="${W}" y1="${b}" y2="${b}" stroke="var(--rule)"/>`+DAYS.map((x,i)=>{const q=V[i],cx=cw*(i+.5),t=(y,s,c='')=>`<text class="${c}" text-anchor="middle" x="${cx}" y="${y}">${s}</text>`;
-  return t(h-6,fmt(x.t0,{day:'numeric'}))+(!q?t(b-6,'–'):`<rect x="${cx-bw/2}" width="${bw}" y="${Y(q.hi)}" height="${b-Y(q.hi)}" ${q.lo!=null?'fill="none" stroke="var(--yellow)" stroke-width="2"':'fill="var(--yellow)"'}/>`+(q.lo!=null?`<rect x="${cx-bw/2}" width="${bw}" y="${Y(q.lo)}" height="${b-Y(q.lo)}" fill="var(--yellow)"/>`:'')+(q.top?`<path d="M${cx-bw/2} ${Y(q.top)}h${bw}" stroke="var(--orange)" stroke-width="3"/>`:'')+t(Y(q.top||q.hi)-6,lab(q.top||q.hi),'v'))}).join('')}
+  return t(h-6,fmt(x.t0,{day:'numeric'}))+(!q?t(b-6,'–'):`<rect x="${cx-bw/2}" width="${bw}" y="${Y(q.hi)}" height="${b-Y(q.hi)}" ${q.lo!=null?'fill="none" stroke="var(--yellow)" stroke-width="2"':'fill="var(--yellow)"'}/>`+(q.lo!=null?`<rect x="${cx-bw/2}" width="${bw}" y="${Y(q.lo)}" height="${b-Y(q.lo)}" fill="var(--yellow)"/>`:'')+(q.top?`<path d="M${cx-bw/2} ${Y(q.top)}h${bw}" stroke="var(--orange)" stroke-width="3"/>`:'')+(q.top?(b-Y(q.hi)>=18?t(Y(q.hi)+14,lab(q.hi),'in'):t(Y(q.hi)-4,lab(q.hi),'v')):'')+t(Y(q.top||q.hi)-6,lab(q.top||q.hi),'v'))}).join('')}
 // Going to a day must not replace the days named in the link
 // Side by side days open their hours together, so the rows stay level
 $('each').addEventListener('toggle',e=>{if(innerWidth<900)return;const a=[...document.querySelectorAll('#each details')],i=a.indexOf(e.target),o=a[i^1];if(o&&o.open!==e.target.open)o.open=e.target.open},true);
