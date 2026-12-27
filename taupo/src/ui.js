@@ -23,7 +23,7 @@ function draw(){
   $('wxn').textContent=[c.rain[0]!=null&&`Rain forecasts disagree: ${rainT(c.rain)} for the day.`,c.wind[0]!=null&&`Wind forecasts disagree: highest ${windT(c.wind)}.`,fc.src==='met'&&'Gusts are an estimate.'].filter(Boolean).join(' ');$('wxn').hidden=!$('wxn').textContent}
  $('rates').innerHTML=A.map(a=>`<div><dt>${NAME[a]}</dt><dd>${hue(d.a[a].r)}</dd></div>`).join('');
  $('acts').innerHTML=A.map(a=>{const x=d.a[a],when=(a==='camp'?'Overnight, ':'')+span(x.x,x.y);
-  const line=[`<b>${when}</b>${x.over?' (passed)':''}`,x.stop&&`<b class="r">${esc(x.stop)}</b>`,x.r==null&&'No forecast yet',...x.notes.map(s=>`<b>${s}</b>`)].filter(Boolean).join('. ')+'.';
+  const line=[`<b>${when}</b>${x.over?' (passed)':''}`,x.stop&&`<b class="r">${esc(x.stop)}</b>`,x.r==null&&!x.over&&'No forecast yet',...x.notes.map(s=>`<b>${s}</b>`)].filter(Boolean).join('. ')+'.';
   return`<div class="a ${tier(x.r)}"><h3>${NAME[a]}</h3><div class="p" role="img" aria-label="${x.r==null?'No rating':x.r+' out of 10'}">${[...Array(10).keys()].map(i=>`<i class="${x.r!=null&&i<x.r?'on':''}"></i>`).join('')}</div><span class="n">${hue(x.r)}</span><p>${line}</p>${x.stats?`<dl class="st">${x.stats.map(([k,q,s])=>`<div><dt>${k}</dt><dd><span class="n">${q}</span>${s?`<small>${s}</small>`:''}</dd></div>`).join('')}</dl>`:''}</div>`}).join('');
  const bar=(x,flip)=>{const i=x.r==null?'':`<i class="${tier(x.r)}" style="width:${x.r*8.5}%"></i>`,n=`<span class="q ${tier(x.r)}">${x.r??'–'}</span>`;return flip?n+i:i+n};
  $('mirror').innerHTML='<strong>Taupō</strong><span></span><strong>Rotorua</strong>'+DAYS.map((x,i)=>`<div class="l">${bar(x.a.rt,1)}</div><button data-i="${i}">${dayName(x)}</button><div>${bar(x.a.rr)}</div>`).join('');
