@@ -37,8 +37,8 @@ function bars(id,f,least,lab){const el=$(id),W=el.clientWidth,h=150,b=h-24;if(!W
 // Side by side days open their hours together, so the rows stay level
 $('each').addEventListener('toggle',e=>{if(innerWidth<900)return;const a=[...document.querySelectorAll('#each details')],i=a.indexOf(e.target),o=a[i^1];if(o&&o.open!==e.target.open)o.open=e.target.open},true);
 $('week').onclick=e=>{const a=e.target.closest('tr')?.querySelector('a');if(!a)return;e.preventDefault();const t=$('d'+a.dataset.i);t.focus({preventScroll:true});t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-// Yesterday to the end of the days shown. The forecast reaches 15 days past today, so a later day waits.
-const iso=t=>new Date(t).toISOString().slice(0,10),dates=()=>STAY&&STAY[0]-D<=T0()+14*D?`start_date=${iso(STAY[0]-D)}&end_date=${iso(Math.min(STAY[1]+D,T0()+14*D))}`:`past_days=1&forecast_days=${AHEAD+1}`;
+// The days shown, plus the small hours after the last night. The forecast reaches 15 days past today, so a later day waits.
+const iso=t=>new Date(t).toISOString().slice(0,10),dates=()=>STAY&&STAY[0]-D<=T0()+14*D?`start_date=${iso(STAY[0]-D)}&end_date=${iso(Math.min(STAY[1]+2*D,T0()+14*D))}`:`past_days=1&forecast_days=${AHEAD+1}`;
 let busy=false;
 async function load(){if(busy)return;busy=true;
  try{const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}},ps=Object.entries(PLACE),each=k=>ps.map(p=>p[1][k]).join(',');
@@ -51,7 +51,7 @@ async function load(){if(busy)return;busy=true;
  busy=false;build();draw()}
 // Swap in a new version of this page as soon as there is one. Tried once per version, so it cannot loop.
 async function fresh(){try{const v=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim(),mine=document.querySelector('meta[name=version]').content;
- if(!/^[0-9a-f]{12}$/.test(v)||v===mine||sessionStorage.getItem('taupo-v')===v)return;sessionStorage.setItem('taupo-v',v);await(await fetch(location.pathname,{cache:'reload'})).text();location.reload()}catch{}}
+ if(!/^[0-9a-f]{12}$/.test(v)||v===mine||sessionStorage.getItem('taupo-v')===v)return;sessionStorage.setItem('taupo-v',v);await(await fetch(location.pathname+location.search,{cache:'reload'})).text();location.reload()}catch{}}
 readLink();build();draw();load();fresh();
 addEventListener('hashchange',()=>{readLink();build();draw();load()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){build();draw();fresh();if(!isLive||now()-fc.at>H)load()}});

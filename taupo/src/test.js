@@ -10,7 +10,7 @@ eq('rain range when forecasts disagree',c.rainT(mk((q,i)=>{if(i===22)q.r1=q.rain
 eq('wind range when forecasts disagree',c.windT(mk(q=>{q.w1=10;q.w2=q.wind=30})[0].c.wind),'10–30');
 eq('dry reads 0',c.rainT(d.c.rain),'0');
 eq('thunder names the day',mk((q,i)=>{if(i===15)q.code=95})[0].c.sky,95);
-const w=mk(null,[t+c.D,t+3*c.D]);eq('named days only, no last night',[w.length,w[0].t0,w[2].night,w[2].parts.length],[3,t+c.D,null,3]);
+const w=mk(null,[t+c.D,t+3*c.D]);eq('camping days and one either side, nights only while camping',[w.length,w[0].t0,w.map(x=>!!x.night).join()],[5,t,'false,true,true,false,false']);
 eq('no data',c.world({taupo:[],rotorua:[]},t).map(x=>x.c),[null]);
 const dd=(h,n)=>c.daysIn(h,c.P(n+'T12:00'))?.map(x=>new Date(x).toISOString().slice(0,10)).join(' ')??null;
 eq('days in a link',[dd('#feb10-14','2027-02-01'),dd('#feb10-14','2026-12-20'),dd('#jan30-feb2','2027-02-01'),dd('#feb10-14','2027-02-16'),dd('#all','2027-02-01'),dd('#feb14-10','2027-02-01')],['2027-02-10 2027-02-14','2027-02-10 2027-02-14','2027-01-30 2027-02-02','2027-02-10 2027-02-14',null,null]);

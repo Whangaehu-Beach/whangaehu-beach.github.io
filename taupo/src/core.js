@@ -13,7 +13,7 @@ const dn=d=>d==null?'':DIRS[Math.round(d/22.5)%16];
 const fmt=(t,o)=>new Intl.DateTimeFormat('en-NZ',{timeZone:'UTC',...o}).format(t);
 const tm=t=>{const d=new Date(Math.round(t/6e4)*6e4),h=d.getUTCHours(),m=d.getUTCMinutes();return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm')};
 const span=(a,b)=>{const x=tm(a),y=tm(b);return (x.slice(-2)===y.slice(-2)&&b-a<12*H?x.slice(0,-3):x)+' to '+y};
-// A link can name the days to show, such as #feb10-14 or #jan30-feb2. The nearest such dates are used. No dates gives the days ahead.
+// A link can name the days camping, such as #feb10-14 or #jan30-feb2. The day before and the day after show too. The nearest such dates are used. No dates gives the days ahead.
 const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 function daysIn(hash,N){const q=/^#([a-z]{3})(\d{1,2})-([a-z]{3})?(\d{1,2})$/i.exec(hash||'');if(!q)return null;const m=MON.indexOf(q[1].toLowerCase()),n=q[3]?MON.indexOf(q[3].toLowerCase()):m;if(m<0||n<0)return null;
  const y=new Date(N).getUTCFullYear(),all=[y-1,y,y+1].map(y=>[Date.UTC(y,m,+q[2]),Date.UTC(n<m?y+1:y,n,+q[4])]),r=all.reduce((a,b)=>Math.abs(b[0]-N)<Math.abs(a[0]-N)?b:a);return r[1]>=r[0]&&r[1]-r[0]<=13*D?r:null}
@@ -62,11 +62,11 @@ function world(rowsBy,N,stay){
  const cond=(p,a,b)=>{const R=rows(p,a,b),n=(b-a)/H;if(col(R,'wind').length<n*.75||col(R,'temp').length<n*.75)return null;const rain=total(R,n);if(rain[1]==null)return null;
   const top=R.reduce((x,r)=>(r.wind??-1)>(x.wind??-1)?r:x);
   return{sky:skyOf(R),rain,chance:max(col(R,'chance')),wind:pair(max(col(R,'w1')),max(col(R,'w2')),GAP.wind),wdir:top.wdir,gust:max(col(R,'gust')),temp:max(col(R,'temp')),low:min(col(R,'temp')),feel:min(col(R,'feel')),uv:max(col(R,'uv'))}};
- function day(t0){const last=!!stay&&t0===stay[1],s=sun(t0,PLACE.taupo),at=(p,[a,b])=>cond(p,t0+a*H,t0+b*H),all=cond('taupo',t0,t0+D),light=rows('taupo',t0,t0+D).filter(r=>r.t>=s.sr-H/2&&r.t<s.ss-H/2&&r.cloud!=null),mid=at('taupo',[7,20]);
-  return{t0,last,...s,c:all&&{...all,sky:mid?.sky??all.sky},
+ function day(t0){const s=sun(t0,PLACE.taupo),at=(p,[a,b])=>cond(p,t0+a*H,t0+b*H),all=cond('taupo',t0,t0+D),light=rows('taupo',t0,t0+D).filter(r=>r.t>=s.sr-H/2&&r.t<s.ss-H/2&&r.cloud!=null),mid=at('taupo',[7,20]);
+  return{t0,...s,c:all&&{...all,sky:mid?.sky??all.sky},
    // Hours of sun, from cloud cover: the forecasts' own sunshine totals stay high on fully cloudy days
    sun:light.length>=10?sum(light.map(r=>1-r.cloud/100)):null,
-   parts:PARTS.filter(x=>!(last&&x[2]>24)).map(([name,a,b])=>({name,b:t0+b*H,c:at('taupo',[a,b])})),
-   hours:rows('taupo',t0+6*H,t0+23*H),night:last?null:{c:at('taupo',NIGHT),morning:at('taupo',[30,34])},rotorua:at('rotorua',DAYRIDE)}}
- const days=[],t0=Math.floor(N/D)*D;for(let t=stay?stay[0]:t0;t<=(stay?stay[1]:t0+(AHEAD-1)*D);t+=D)days.push(day(t));
+   parts:PARTS.map(([name,a,b])=>({name,b:t0+b*H,c:at('taupo',[a,b])})),
+   hours:rows('taupo',t0+6*H,t0+23*H),night:stay&&(t0<stay[0]||t0>=stay[1])?null:{c:at('taupo',NIGHT),morning:at('taupo',[30,34])},rotorua:at('rotorua',DAYRIDE)}}
+ const days=[],t0=Math.floor(N/D)*D;for(let t=stay?stay[0]-D:t0;t<=(stay?stay[1]+D:t0+(AHEAD-1)*D);t+=D)days.push(day(t));
  return stay?days:days.slice(0,Math.max(1,days.findLastIndex(d=>d.c)+1))}
