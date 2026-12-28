@@ -1,7 +1,7 @@
 const $=i=>document.getElementById(i),TOP=['surf','fish','swim','dive','camp'],A=[...TOP,'beach'],NAME={surf:'Surf',fish:'Boat',beach:'Surfcast',swim:'Swim',dive:'Dive',camp:'Camp'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const EX=tides($('tides').textContent),S0=JSON.parse($('snap').textContent),now=()=>nz(Date.now());
-const SNAP={at:S0.at,src:S0.src,gustEst:S0.gustEst,rows:S0.rows.temp.map((_,i)=>{const r={t:S0.t0+i*H};KEYS.forEach(k=>r[k]=S0.rows[k][i]);return r})};
+const SNAP={at:S0.at,src:S0.src,gustEst:S0.gustEst,rows:S0.rows.temp.map((_,i)=>{const r={t:S0.t0+i*H};KEYS.forEach(k=>r[k]=S0.rows[k]?.[i]??null);return r})};
 let fc=SNAP,isLive=false,sel=0,DAYS=[];
 try{const c=JSON.parse(localStorage.getItem('whangaehu-2'));if(c&&c.at>SNAP.at&&Array.isArray(c.rows))fc=c}catch{}
 const T0=()=>Math.floor(now()/D)*D;
@@ -120,8 +120,9 @@ let busy=false;
 async function load(){if(busy)return;busy=true;
  try{const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}},sea='https://marine-api.open-meteo.com/v1/marine'+Q;
   const weather=async()=>{try{return[readOpenMeteo(await get('https://api.open-meteo.com/v1/forecast'+Q+'&wind_speed_unit=kn&models=gfs_seamless,ecmwf_ifs025&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,relative_humidity_2m')),'om']}catch{return[readMet(await get('https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=-40.40&lon=176.64')),'met']}};
-  const[w,m,s]=await Promise.all([weather(),get(sea+'&models=ncep_gfswave025,ecmwf_wam&hourly=wave_height,swell_wave_height,swell_wave_period,swell_wave_direction'),get(sea+'&hourly=sea_surface_temperature').catch(()=>null)]);
-  fc=combine(w[0],w[1],m,s,now());isLive=true;try{localStorage.setItem('whangaehu-2',JSON.stringify(fc))}catch{}
+  const[w,m,s,o]=await Promise.all([weather(),get(sea+'&models=ncep_gfswave025,ecmwf_wam&hourly=wave_height,swell_wave_height,swell_wave_period,swell_wave_direction'),get(sea+'&hourly=sea_surface_temperature').catch(()=>null),
+   get('https://api.open-meteo.com/v1/forecast'+Q.replace('-40.40','-40.42').replace('176.65','176.72')+'&wind_speed_unit=kn&cell_selection=nearest&models=gfs_seamless,ecmwf_ifs025&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m').then(readOpenMeteo).catch(()=>null)]);
+  fc=combine(w[0],w[1],m,s,now(),o);isLive=true;try{localStorage.setItem('whangaehu-2',JSON.stringify(fc))}catch{}
  }catch{isLive=false}
  busy=false;build();draw()}
 const showUnits=()=>document.querySelectorAll('#units button').forEach(b=>b.setAttribute('aria-pressed',UNIT[b.dataset.k]===(b.dataset.v==='1')));

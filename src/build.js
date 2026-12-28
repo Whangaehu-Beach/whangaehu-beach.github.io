@@ -5,7 +5,7 @@ for(const y of [2026,2027,2028,2029])rd(`n${y}.csv`).split(/\r?\n/).slice(3).for
 const tide=start+'\n'+days.join('|');
 const core=fs.readFileSync(__dirname+'/core.js','utf8'),api=new Function(core+';return{readMet,readOpenMeteo,combine,KEYS,nz}')();
 const f=api.combine(api.readMet(JSON.parse(rd('met.json'))),'met',JSON.parse(rd('m.json')),JSON.parse(rd('m2.json')),api.nz(fs.statSync(dir+'/met.json').mtimeMs));
-const snap={at:f.at,src:f.src,gustEst:f.gustEst,t0:f.rows[0].t,rows:Object.fromEntries(api.KEYS.map(k=>[k,f.rows.map(r=>r[k]==null?null:Math.round(r[k]*100)/100)]))};
+const snap={at:f.at,src:f.src,gustEst:f.gustEst,t0:f.rows[0].t,rows:Object.fromEntries(api.KEYS.filter(k=>f.rows.some(r=>r[k]!=null)).map(k=>[k,f.rows.map(r=>r[k]==null?null:Math.round(r[k]*100)/100)]))};
 f.rows.forEach((r,i)=>{if(r.t!==snap.t0+i*36e5)throw Error('gap')});
 let p=fs.readFileSync(__dirname+'/page.html','utf8');
 const put=(k,v)=>{p=p.split(k).join(v)};
