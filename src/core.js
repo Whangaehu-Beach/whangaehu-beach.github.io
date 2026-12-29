@@ -9,7 +9,7 @@ const LIMITS={
  beach:{start:2,duskMinutes:65,wind:[15,20],sea:1.5},
  // Swimming starts at 10. Points off are on the 1 to 10 scale. Air and water count when below the figure.
  // Hot air and light wind matter most; sea temperature is mainly information.
- swim:{waves:[1,1.5,2,2.5,3,3.5],wavesOff:[1,2,4,6,8,10],bigWaves:1.5,wind:[10,15,20],windOff:[2,4,6],shelteredWind:[10,20],shelteredOff:[2,4],airBelow:[24,21,18],airOff:[2,4,6],waterBelow:[17],waterOff:[1]},
+ swim:{waves:[1,1.5,2,2.5,3,3.5],wavesOff:[1,2,4,6,8,10],bigWaves:1.5,wind:[10,15,20],windOff:[2,4,6],shelteredWind:[15,20],shelteredOff:[2,4],airBelow:[24,21,18],airOff:[2,4,6],waterBelow:[17],waterOff:[1]},
  dive:{sea:[.5,1],seaOff:[1,3],wind:[10,15],windOff:[1,2],period:12},
  camp:{gust:[21,27],gustOff:[1,3],rain:[2,10],rainOff:[1,2],coldNight:10}};
 const H=36e5,D=864e5,LAT=-40.4,LON=176.64,KEYS=['temp','rain','code','wind','wdir','gust','uv','sea','seaLo','swell','per','sdir','sst','hum','w1','w2','g1','g2','owind','ogust','owdir','ow1','ow2','og1','og2'];
@@ -51,13 +51,13 @@ function moon(day){const n=day+12*H;let k=Math.floor((n-Date.UTC(2000,0,6))/D/29
  const a=newMoon(k),b=newMoon(k+1),p=(n-a)/(b-a),dd=x=>Math.round((day-Math.floor(x/D)*D)/D),near=[dd(a),dd(b)];
  return{p,pts:near.some(x=>x===0||x===1)?2:near.some(x=>x===-1||x===-2)?1:0,name:p<.034||p>.966?'New moon':p<.216?'Waxing crescent':p<.284?'First quarter':p<.466?'Waxing gibbous':p<.534?'Full moon':p<.716?'Waning gibbous':p<.784?'Last quarter':'Waning crescent'}}
 
-// ---- Forecast readers. Where models disagree, take the higher sea and the midpoint of wind and gusts.
+// ---- Forecast readers. Where models disagree, take the higher sea and the midpoint of air temperature, wind and gusts.
 // Both wind forecasts are kept (w1, w2, g1, g2) to show them and so that gust warnings use the higher one. ----
 const pickKeys=(h,b)=>Object.keys(h).filter(k=>k===b||k.startsWith(b+'_ncep')||k.startsWith(b+'_ecmwf')||k.startsWith(b+'_gfs'));
 const at=(h,b,i,f)=>{const v=pickKeys(h,b).map(k=>h[k][i]).filter(x=>x!=null);return v.length?f(v):null};
 const first=v=>v[0],mean=v=>v.reduce((x,y)=>x+y,0)/v.length;
 // The wind direction comes from whichever model has the stronger wind, so strength and direction belong together.
-function readOpenMeteo(j){const h=j.hourly,ws=pickKeys(h,'wind_speed_10m'),wd=pickKeys(h,'wind_direction_10m'),gs=pickKeys(h,'wind_gusts_10m');return h.time.map((t,i)=>{const w=ws.map(k=>h[k][i]??null),top=w.indexOf(max(w.filter(x=>x!=null)));return{t:P(t),temp:at(h,'temperature_2m',i,first),rain:at(h,'precipitation',i,max),code:at(h,'weather_code',i,max),wind:at(h,'wind_speed_10m',i,mean),wdir:h[wd[top]]?.[i]??at(h,'wind_direction_10m',i,first),w1:w[0]??null,w2:w[1]??null,g1:h[gs[0]]?.[i]??null,g2:h[gs[1]]?.[i]??null,gust:at(h,'wind_gusts_10m',i,mean),uv:at(h,'uv_index',i,max),hum:at(h,'relative_humidity_2m',i,first)}})}
+function readOpenMeteo(j){const h=j.hourly,ws=pickKeys(h,'wind_speed_10m'),wd=pickKeys(h,'wind_direction_10m'),gs=pickKeys(h,'wind_gusts_10m');return h.time.map((t,i)=>{const w=ws.map(k=>h[k][i]??null),top=w.indexOf(max(w.filter(x=>x!=null)));return{t:P(t),temp:at(h,'temperature_2m',i,mean),rain:at(h,'precipitation',i,max),code:at(h,'weather_code',i,max),wind:at(h,'wind_speed_10m',i,mean),wdir:h[wd[top]]?.[i]??at(h,'wind_direction_10m',i,first),w1:w[0]??null,w2:w[1]??null,g1:h[gs[0]]?.[i]??null,g2:h[gs[1]]?.[i]??null,gust:at(h,'wind_gusts_10m',i,mean),uv:at(h,'uv_index',i,max),hum:at(h,'relative_humidity_2m',i,first)}})}
 const SYM=s=>!s?null:/thunder/.test(s)?95:/heavyrain/.test(s)?65:/showers/.test(s)?80:/lightrain|drizzle/.test(s)?51:/rain|sleet/.test(s)?61:/fog/.test(s)?45:/^cloudy/.test(s)?3:/partly/.test(s)?2:/fair/.test(s)?1:0;
 function readMet(j){const s=j.properties.timeseries.map(x=>({t:nz(x.time),d:x.data.instant.details,n:x.data.next_1_hours,s:x.data.next_6_hours})),o=[];
  s.forEach((a,i)=>{const b=s[i+1];if(!b||b.t-a.t>7*H)return;const n=Math.round((b.t-a.t)/H),q=n===1&&a.n?a.n:a.s,r=q?.details?.precipitation_amount;
