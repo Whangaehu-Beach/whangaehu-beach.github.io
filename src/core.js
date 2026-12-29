@@ -2,7 +2,8 @@
 const LIMITS={
  windGap:10, // knots between the two forecasts' highest wind (or gusts) before the app shows both
  stop:{gust:34,surfSea:3.0,beachSea:2.5,boatSea:2.5,diveSea:1.5,heavyRain:25},
- surf:{size:[[1.8001,3],[1.2,4],[.9,3],[.6,2],[.4,1]],longPeriod:11,shortPeriod:7,strong:2.0,windOk:5,onshoreBad:10,windBad:20},
+ // allDay false goes back to rating Surf only 1 hour either side of the rising mid tide. offTide is points off at other times.
+ surf:{allDay:true,offTide:.5,size:[[1.8001,3],[1.2,4],[.9,3],[.6,2],[.4,1]],longPeriod:11,shortPeriod:7,strong:2.0,windOk:5,onshoreBad:10,windBad:20},
  // Boat fishing: 5 points (rated 10), less the off points below. Each point is 2 on the 1 to 10 scale.
  // Wind is the forecast 5 km out, where the beach's shelter ends. White caps start at about 12 knots. The steps are fitted to the family's own ratings on 28 to 30 December.
  fish:{whiteCaps:12,wind:[6,10,12,18,22],windOff:[.5,1,2,3,4],gust:[15,20,25],sea:[1.25,1.5,2],off:[1,2,3],hours:[2,4],shortOff:[1.5,.5]},
@@ -94,11 +95,11 @@ function world(fc,EX){
  // Heavy rain in the last 3 days. null when the forecast has no history to check.
  const wet=t=>{const a=t-3*D,r=[];for(let x=a;x<=t;x+=H)r.push(by[x]?.rain??null);const known=r.filter(x=>x!=null).length>=r.length*.9;let hit=false;for(let i=0;i<r.length;i++){let s=0;for(let j=i;j<Math.min(r.length,i+24);j++)s+=r[j]||0;if(s>=LIMITS.stop.heavyRain)hit=true}return hit?true:known?false:null};
  const S={
-  surf(c,mid){const L=LIMITS.surf;let stop=stopAll(c)||(c.sea>=LIMITS.stop.surfSea?`${m1(c.sea)} swell`:null);if(c.swell==null||c.per==null||c.sdir==null)return null;
+  surf(c,tide,off=0){const L=LIMITS.surf;let stop=stopAll(c)||(c.sea>=LIMITS.stop.surfSea?`${m1(c.sea)} swell`:null);if(c.swell==null||c.per==null||c.sdir==null)return null;
    const k=shore(c.wind,c.wdir),base=c.swell<.4?0:L.size.find(x=>c.swell>=x[0])[1];let s=base;
-   if(base){if(c.per>=L.longPeriod)s++;if(c.per<L.shortPeriod)s--;if(c.sdir<78.75||c.sdir>191.25)s-=2;
+   if(base){if(c.per>=L.longPeriod)s++;if(c.per<L.shortPeriod)s--;if(c.sdir<78.75||c.sdir>213.75)s-=2;else if(c.sdir>191.25)s-=1;
     s-=c.wind>L.windBad||(k==='onshore'&&c.wind>L.onshoreBad)?2:k==='cross-shore'||k==='onshore'?1:0}
-   return{s:clamp(s),stop,stats:[['Swell',c.sea-c.swell>=.1?len(c.swell).toFixed(1)+' to '+m1(c.sea):m1(c.swell),'from the '+dn(c.sdir)],perF(c),windF(c,k),['Mid tide',tm(mid),'rising']],notes:notes(c.two)}},
+   return{s:clamp(s-off),stop,stats:[['Swell',c.sea-c.swell>=.1?len(c.swell).toFixed(1)+' to '+m1(c.sea):m1(c.swell),'from the '+dn(c.sdir)],perF(c),windF(c,k),tide],notes:notes(c.two)}},
   fish(c,hrs,low){const L=LIMITS.fish;
    const wind=Math.max(steps(c.wind,L.wind,L.windOff),steps(c.gust,L.gust,L.off)),short=hrs<L.hours[0]-.01?L.shortOff[0]:hrs<L.hours[1]-.01?L.shortOff[1]:0;
    return{s:clamp(5-wind-steps(c.sea,L.sea,L.off)-short),stop:stopAll(c)||(c.sea>=LIMITS.stop.boatSea?`${m1(c.sea)} swell`:null),stats:[windF(c,c.far?'5 km out'+(c.peak!=null?', highest '+hr(c.peak):''):''),['Gusts',knR(c.gustTwo,c.gust),c.est?'estimate':c.far?'5 km out':''],swellF(c),['Low tide',tm(low.t),m1(low.h)]],notes:notes(c.two||c.gustTwo,c.wind>L.whiteCaps?'White caps likely':'',short?`Short window, ${+hrs.toFixed(1)} h`:'','Launch call is yours')}},
@@ -115,15 +116,23 @@ function world(fc,EX){
  const rowsIn=(a,b)=>fc.rows.filter(x=>x.t>=a&&x.t<=b);
  function skyOf(rows){const sk=rows.filter(h=>h.code!=null);if(!sk.length)return null;const wetH=sk.filter(h=>h.code>=51),mm=wetH.reduce((x,h)=>x+(h.rain||0),0),top=max(sk.map(h=>h.code));
   return top>=95||wetH.length*2>=sk.length?top:mm>=.2?80:sk.map(h=>h.code>=51?3:h.code).sort((x,y)=>x-y)[sk.length>>1]}
+ // The longest unbroken run of the best-rated hours still to come. With least > 1, a short peak gives way to a
+ // longer run at the next rating down, and the run takes its lowest rating.
+ function bestRun(hrs,N,least=1){if(!hrs.length)return null;const left=hrs.filter(q=>q.y>N+15*6e4),pool=left.length?left:hrs,v=q=>q.s==null?-2:q.stop?-1:q.s;
+  const runAt=b=>{let run=[],best=[];pool.forEach(q=>{run=v(q)<b?[]:run.length&&run.at(-1).y===q.x?[...run,q]:[q];if(run.length>best.length)best=run});return best};
+  const levels=[...new Set(pool.map(v))].sort((x,y)=>y-x),b=levels.find(l=>runAt(l).length>=least)??levels[0],best=runAt(b),low=best.filter(q=>v(q)===b),m=low[low.length>>1];
+  return{...m,x:best[0].x,y:best.at(-1).y,over:!left.length}}
  function day(t0,N){
   const d={t0,...sun(t0),moon:moon(t0),a:{},all:{},w:{surf:[],fish:[],beach:[]}},put=(a,l)=>{const left=l.filter(q=>q.y>N+15*6e4),pool=left.length?left:l;d.all[a]=pool;const v=q=>q.s==null?-2:q.stop?-1:q.s,mid=q=>{const m=(q.x+q.y)/2;return(m>d.sr&&m<d.ss?.1:0)+(q.hrs||0)*10};d.a[a]=pool.length?{...pool.reduce((p,q)=>v(q)+mid(q)>v(p)+mid(p)?q:p),over:!left.length}:{s:null,none:1}};
   const sf=[],fi=[];EX.forEach((e,i)=>{const p=EX[i-1];if(e.t<t0-D||e.t>t0+2*D||!p||!e.k)return;
-   const m=(e.t+p.t)/2;if(m-H>=d.sr-6e4&&m+H<=d.ss+6e4){d.w.surf.push([m-H,m+H]);const c=cond(m-H,m+H);sf.push({x:m-H,y:m+H,s:null,...(c&&S.surf(c,m))})}
+   const m=(e.t+p.t)/2;if(m-H>=d.sr-6e4&&m+H<=d.ss+6e4){d.w.surf.push([m-H,m+H]);const c=cond(m-H,m+H);sf.push({x:m-H,y:m+H,s:null,...(c&&S.surf(c,['Mid tide',tm(m),'rising']))})}
    if(e.t>=t0&&e.t<t0+D){const x=e.t-2*H,y=e.t+H,c=cond(x,y);d.w.beach.push([x,y]);fi.push({x,y,s:null,...(c&&S.beach(c,e.t,d))})}});
+  // Surf at other states of the tide: the longest run of the best daylight hours outside the mid tide windows
+  if(LIMITS.surf.allDay){const hrs=[];for(let t=Math.ceil((d.sr-6e4)/H)*H;t+H<=d.ss+6e4;t+=H){if(sf.some(q=>t<q.y&&t+H>q.x))continue;const c=cond(t,t+H/3),e=EX.find(e=>e.t>t+H/2);hrs.push({x:t,y:t+H,s:null,...(c&&e&&S.surf(c,['Tide',e.k?'Rising':'Falling',(e.k?'high ':'low ')+tm(e.t)],LIMITS.surf.offTide))})}
+   const r=bestRun(hrs,N,2);if(r)sf.push(r)}
   put('surf',sf);put('beach',fi);
   for(const a of['swim','dive']){const hrs=[];for(let t=t0+8*H;t<Math.min(t0+19*H,d.ss-H/2);t+=H){const c=cond(t,t+H/3);hrs.push({x:t,y:t+H,s:null,...(c&&S.water(a,c,t,d))})}
-   const left=hrs.filter(q=>q.y>N+15*6e4),pool=left.length?left:hrs,v=q=>q.s==null?-2:q.stop?-1:q.s,b=max(pool.map(v));let run=[],best=[];pool.forEach(q=>{if(v(q)===b){run.push(q);if(run.length>best.length)best=run}else run=[]});
-   const m=best[best.length>>1];d.a[a]={...m,x:best[0].x,y:best.at(-1).y,over:!left.length}}
+   d.a[a]=bestRun(hrs,N)}
   d.a.camp={x:t0,y:t0+D,s:null,...(S.camp(Math.max(t0,Math.min(N,t0+18*H)),t0+D+5*H,d)||S.camp(Math.max(t0,Math.min(N,t0+18*H)),t0+D-H,d))};
   // Boat fishing: 2 h either side of low tide, 8 am to 6 pm. A rating only, the family decides at the beach.
   const lw=EX.filter(e=>!e.k&&e.t>t0-3*H&&e.t<t0+D+3*H).map(e=>[Math.max(e.t-2*H,t0+8*H),Math.min(e.t+2*H,t0+18*H),e]).filter(x=>x[1]-x[0]>=H/4);
