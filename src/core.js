@@ -4,9 +4,11 @@ const LIMITS={
  stop:{gust:34,surfSea:3.0,beachSea:2.5,boatSea:2.5,diveSea:1.5,heavyRain:25},
  // allDay false goes back to rating Surf only 1 hour either side of the rising mid tide. offTide is points off at other times.
  surf:{allDay:true,offTide:.5,size:[[1.8001,3],[1.2,4],[.9,3],[.6,2],[.4,1]],longPeriod:11,shortPeriod:7,strong:2.0,windOk:5,onshoreBad:10,windBad:20},
+ // Boat windows run from first light to dusk (twilight minutes before sunrise and after sunset).
+ // day:[8,18] goes back to the printed chart's 8 am to 6 pm.
  // Boat fishing: 5 points (rated 10), less the off points below. Each point is 2 on the 1 to 10 scale.
  // Wind is the forecast 5 km out, where the beach's shelter ends. White caps start at about 12 knots. The steps are fitted to the family's own ratings on 28 to 30 December.
- fish:{whiteCaps:12,wind:[6,10,12,18,22],windOff:[.5,1,2,3,4],gust:[15,20,25],sea:[1.25,1.5,2],off:[1,2,3],hours:[2,4],shortOff:[1.5,.5]},
+ fish:{day:null,twilight:30,whiteCaps:12,wind:[6,10,12,18,22],windOff:[.5,1,2,3,4],gust:[15,20,25],sea:[1.25,1.5,2],off:[1,2,3],hours:[2,4],shortOff:[1.5,.5]},
  beach:{start:2,duskMinutes:65,wind:[15,20],sea:1.5},
  // Swimming starts at 10. Points off are on the 1 to 10 scale. Air and water count when below the figure.
  // Hot air and light wind matter most; sea temperature is mainly information.
@@ -123,7 +125,7 @@ function world(fc,EX){
   const levels=[...new Set(pool.map(v))].sort((x,y)=>y-x),b=levels.find(l=>runAt(l).length>=least)??levels[0],best=runAt(b),low=best.filter(q=>v(q)===b),m=low[low.length>>1];
   return{...m,x:best[0].x,y:best.at(-1).y,over:!left.length}}
  function day(t0,N){
-  const d={t0,...sun(t0),moon:moon(t0),a:{},all:{},w:{surf:[],fish:[],beach:[]}},put=(a,l)=>{const left=l.filter(q=>q.y>N+15*6e4),pool=left.length?left:l;d.all[a]=pool;const v=q=>q.s==null?-2:q.stop?-1:q.s,mid=q=>{const m=(q.x+q.y)/2;return(m>d.sr&&m<d.ss?.1:0)+(q.hrs||0)*10};d.a[a]=pool.length?{...pool.reduce((p,q)=>v(q)+mid(q)>v(p)+mid(p)?q:p),over:!left.length}:{s:null,none:1}};
+  const d={t0,...sun(t0),moon:moon(t0),a:{},all:{},w:{surf:[],fish:[],beach:[]}},put=(a,l)=>{const left=l.filter(q=>q.y>N+15*6e4),pool=left.length?left:l;d.all[a]=pool;const v=q=>q.s==null?-2:q.stop?-1:q.s,mid=q=>{const m=(q.x+q.y)/2;return(m>d.sr&&m<d.ss?.1:0)+(q.hrs||0)*.01};d.a[a]=pool.length?{...pool.reduce((p,q)=>v(q)+mid(q)>v(p)+mid(p)?q:p),over:!left.length}:{s:null,none:1}};
   const sf=[],fi=[];EX.forEach((e,i)=>{const p=EX[i-1];if(e.t<t0-D||e.t>t0+2*D||!p||!e.k)return;
    const m=(e.t+p.t)/2;if(m-H>=d.sr-6e4&&m+H<=d.ss+6e4){d.w.surf.push([m-H,m+H]);const c=cond(m-H,m+H);sf.push({x:m-H,y:m+H,s:null,...(c&&S.surf(c,['Mid tide',tm(m),'rising']))})}
    if(e.t>=t0&&e.t<t0+D){const x=e.t-2*H,y=e.t+H,c=cond(x,y);d.w.beach.push([x,y]);fi.push({x,y,s:null,...(c&&S.beach(c,e.t,d))})}});
@@ -134,8 +136,8 @@ function world(fc,EX){
   for(const a of['swim','dive']){const hrs=[];for(let t=t0+8*H;t<Math.min(t0+19*H,d.ss-H/2);t+=H){const c=cond(t,t+H/3);hrs.push({x:t,y:t+H,s:null,...(c&&S.water(a,c,t,d))})}
    d.a[a]=bestRun(hrs,N)}
   d.a.camp={x:t0,y:t0+D,s:null,...(S.camp(Math.max(t0,Math.min(N,t0+18*H)),t0+D+5*H,d)||S.camp(Math.max(t0,Math.min(N,t0+18*H)),t0+D-H,d))};
-  // Boat fishing: 2 h either side of low tide, 8 am to 6 pm. A rating only, the family decides at the beach.
-  const lw=EX.filter(e=>!e.k&&e.t>t0-3*H&&e.t<t0+D+3*H).map(e=>[Math.max(e.t-2*H,t0+8*H),Math.min(e.t+2*H,t0+18*H),e]).filter(x=>x[1]-x[0]>=H/4);
+  // Boat fishing: 2 h either side of low tide, first light to dusk. A rating only, the family decides at the beach.
+  const FD=LIMITS.fish.day,B0=FD?t0+FD[0]*H:d.sr-LIMITS.fish.twilight*6e4,B1=FD?t0+FD[1]*H:d.ss+LIMITS.fish.twilight*6e4,lw=EX.filter(e=>!e.k&&e.t>t0-3*H&&e.t<t0+D+3*H).map(e=>[Math.max(e.t-2*H,B0),Math.min(e.t+2*H,B1),e]).filter(x=>x[1]-x[0]>=H/4);
   d.w.fish=lw;put('fish',lw.map(([x,y,e])=>{const c=cond(x,y,true),hrs=(y-x)/H;return{x,y,hrs,c,s:null,...(c&&S.fish(c,hrs,e))}}));
   d.hr=[...Array(24).keys()].map(i=>({t:t0+i*H,...by[t0+i*H]}));
   const r=(k,...f)=>{const a=vals(k,t0,t0+D-H),b=[k,...f].flatMap(x=>vals(x,t0,t0+D-H));return a.length>=Math.min(12,Math.max(1,Math.floor((t0+D-N)/H)-1))?[min(b),max(a)]:null};

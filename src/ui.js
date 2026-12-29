@@ -25,10 +25,10 @@ function draw(){
  $('days').innerHTML=DAYS.map((x,i)=>{const q=!known(x)?'Tides only':`Surf ${hue(x.a.surf)}<br>Boat ${hue(x.a.fish)}`;return`<button id="d${i}" aria-pressed="${i===sel}">${i===0?'Today':fmt(x.t0,{weekday:'short'})}<b>${fmt(x.t0,{day:'numeric'})}${icon(x.v.sky)}</b>${q}</button>`}).join('');
  $('sh').textContent=near?nm+'’s ratings':nm+' ratings';
  $('acts').innerHTML=A.map(a=>{const x=d.a[a],n=rating(x),
-  gone=x.none?a==='fish'?'No low tide window between 8 am and 6 pm':'No daylight window at the right tide':x.s==null?'No rating: a needed forecast is missing':'',
-  others=a==='fish'?d.w.fish.filter(w=>w[0]!==x.x).map(w=>span(w[0],w[1])).join(', '):'',
+  gone=x.none?a==='fish'?'No low tide window in daylight':'No daylight window at the right tide':x.s==null?'No rating: a needed forecast is missing':'',
+  others=a==='fish'?(d.all.fish||[]).filter(q=>q.x!==x.x).map(q=>span(q.x,q.y)+(q.s==null?'':', rated '+rating(q))).join(', '):'',
   // The time, then only what changes how the rating reads: warnings in red, and forecasts that disagree in bold
-  line=[x.none?'':`<b>${a==='camp'?'Through the night':span(x.x,x.y)}</b>${x.over?' (passed)':''}`,...[x.stop,x.note].filter(Boolean).map(s=>`<b class="r">${esc(s)}</b>`),gone,...(gone?[]:x.notes).map(s=>/disagree/.test(s)?`<b>${s}</b>`:esc(s)),others&&'Also a low tide window '+others].filter(Boolean).join('. ')+'.',
+  line=[x.none?'':`<b>${a==='camp'?'Through the night':span(x.x,x.y)}</b>${x.over?' (passed)':''}`,...[x.stop,x.note].filter(Boolean).map(s=>`<b class="r">${esc(s)}</b>`),gone,...(gone?[]:x.notes).map(s=>/disagree/.test(s)?`<b>${s}</b>`:esc(s)),others&&'Also '+others].filter(Boolean).join('. ')+'.',
   st=gone?'':`<dl class="st">${x.stats.map(([k,q,s])=>`<div><dt>${k}</dt><dd><span class="n">${q?.sky!==undefined?wx(q.sky):q}</span>${s?`<small>${s}</small>`:''}</dd></div>`).join('')}</dl>`;
   return`<div class="a ${a} ${tier(n)}"><h3>${NAME[a]}</h3><div class="p" role="img" aria-label="${n==null?'No rating':n+' out of 10'}">${[...Array(10).keys()].map(i=>`<i class="${n!=null&&i<n?'on':''}"></i>`).join('')}</div><span class="n">${hue(x)}</span><p>${line}</p>${st}</div>`}).join('');
  const v=d.v,R=(p,u,f=Math.round)=>p?(f(p[0])===f(p[1])?f(p[0]):f(p[0])+' to '+f(p[1]))+u:'No forecast',ex=EX.filter(e=>e.t>=d.t0&&e.t<d.t0+D),c=v.noon||{},est=fc.gustEst?' (estimate)':'';
