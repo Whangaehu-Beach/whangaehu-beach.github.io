@@ -82,10 +82,10 @@ header{background:var(--bg)}#pic{--w1:rgba(255,255,255,.64);--w2:rgba(255,255,25
 <details><summary>Safety</summary><p>These are a guide, not a safety clearance. Check for MetService warnings, which this app cannot see, and look at the water before anyone goes in or launches. Dive with a buddy, one up and one down.</p><p>Wind off the land feels calm at the beach but gets stronger further out, and can push swimmers, boards and boats away from shore.</p></details>
 <details><summary>How the ratings work</summary><p>Each rating runs from 1 to 10 and covers the best window of the day for that activity. The app does not pick for you. Green is 8 to 10, blue is 6 or 7, yellow is 4 or 5 and red is 1 to 3. The limits in these sections are in metres and knots.</p></details>
 <details><summary>Surf</summary><ul><li>Best around half tide on the incoming, with an east or south swell. Every daylight hour is rated, and other states of the tide take off 1. The app shows the best stretch of 2 hours or more.</li><li>1.2 to 1.8 m of swell rates highest, and a period of 11 seconds or more adds to it.</li><li>A period under 7 seconds, wind that is not offshore, or swell from elsewhere brings it down. Swell just west of south takes off 2, and further round takes off 4.</li></ul></details>
-<details><summary>Boat</summary><ul><li>Fishing from the boat, 2 hours either side of low tide, from first light to dusk, for launching off the beach. That is about 30 minutes before sunrise to 30 minutes after sunset.</li><li>Starts at 10. Wind is the forecast about 5 km out, shown in its own row on the chart, because the beach can be sheltered while there are white caps further out. White caps start at about 12 knots.</li><li>It drops by 1, 2, 4, 6 or 8 as wind passes 6, 10, 12, 18 and 22 knots, or by 2, 4 or 6 as gusts pass 15, 20 and 25, and again as swell passes 1.25, 1.5 and 2.0 m.</li><li>A window under 4 hours takes off 1, and under 2 hours takes off 3. If there are two windows, the better one is rated and the other is listed.</li><li>The launch call is yours.</li></ul></details>
+<details><summary>Boat</summary><ul><li>Fishing from the boat, 2 hours either side of low tide, from first light to dusk, for launching off the beach. That is about 30 minutes before sunrise to 30 minutes after sunset.</li><li>Starts at 10. Wind is the forecast about 5 km out, shown in its own row on the chart, because the beach can be sheltered while there are white caps further out. White caps start at about 12 knots.</li><li>It drops by 1, 2, 4, 6 or 8 as wind passes 6, 10, 12, 18 and 22 knots, or by 2, 4 or 6 as gusts pass 15, 20 and 25, and again as swell passes 1.25, 1.5 and 2.0 m.</li><li>Bigger tides usually leave more sand at low water for launching. A tide is called big, average or small by its rise and fall, with about a third of days in each. It does not change the rating.</li><li>A window under 4 hours takes off 1, and under 2 hours takes off 3. If there are two windows, the better one is rated and the other is listed.</li><li>The launch call is yours.</li></ul></details>
 <details><summary>Swim</summary><ul><li>Starts at 10. Hot air and light wind matter most.</li><li>Air under 24, 21 or 18° takes off 2, 4 or 6. Wind above 10, 15 or 20 knots takes off 2, 4 or 6. When it blows off the land the beach is sheltered, so above 15 takes off 2 and above 20 takes off 4.</li><li>Swell above 1.0 m takes off 1, above 1.5 m takes off 2, and each 0.5 m above that takes off 2 more. Swell above 1.5 m is shown in red.</li><li>Sea temperature is mainly for information. Under 17° takes off 1.</li></ul></details>
 <details><summary>Dive</summary><ul><li>Starts at 10, and drops for swell, wind and long periods.</li><li>Visibility is not forecast, so check it at the beach.</li></ul></details>
-<details><summary>Surfcast</summary><ul><li>Best from 2 hours before high tide to 1 hour after.</li><li>Starts at 4. High tide near dawn or dusk adds 2, and the days around new moon add 2 or 4.</li><li>Wind above 15 knots or swell above 1.5 m brings it down.</li></ul></details>
+<details><summary>Surfcast</summary><ul><li>Best from 2 hours before high tide to 1 hour after.</li><li>Starts at 4. High tide near dawn or dusk adds 2, and the days around new moon add 1.</li><li>Wind above 15 knots or swell above 1.5 m brings it down.</li></ul></details>
 <details><summary>Camp</summary><ul><li>Starts at 10, and drops for gusts, rain and cold nights.</li></ul></details>
 <details><summary>Why a rating drops to 1</summary><p>Any of these brings a rating down to 1, with the reason in red:</p><ul><li>Thunder, or gusts of 34 knots.</li><li>Heavy rain in the last 3 days, for swimming and diving.</li><li>Swell of 3.0 m for surf, 2.5 m for boat or surfcast, and above 1.5 m for diving.</li></ul><p>Boat can also reach 1 without a warning, when strong wind and a short tide window add up.</p></details>
 <details><summary>When forecasts disagree</summary><p>Forecasts often disagree on swell height. Surf shows the range and is rated on its lower figure. Everything else uses the higher figure, to be cautious.</p><p>Air temperature, wind and gusts are rated midway between the two forecasts, with the wind direction from the stronger one. Gust warnings use the higher forecast.</p><p>When the highest wind or gusts in the two forecasts are 10 knots (19 kph) or more apart, the app shows both figures and says the forecasts disagree. Look again closer to the time.</p></details>
@@ -109,7 +109,9 @@ const LIMITS={
  // Boat fishing: 5 points (rated 10), less the off points below. Each point is 2 on the 1 to 10 scale.
  // Wind is the forecast 5 km out, where the beach's shelter ends. White caps start at about 12 knots. The steps are fitted to the family's own ratings on 28 to 30 December.
  fish:{day:null,twilight:30,whiteCaps:12,wind:[6,10,12,18,22],windOff:[.5,1,2,3,4],gust:[15,20,25],sea:[1.25,1.5,2],off:[1,2,3],hours:[2,4],shortOff:[1.5,.5]},
- beach:{start:2,duskMinutes:65,wind:[15,20],sea:1.5},
+ // Rise and fall in metres: small below the first, big from the second. Each size is about a third of days, 2027 to 2029
+ tideSize:[1.13,1.36],
+ beach:{start:2,moon:.5,duskMinutes:65,wind:[15,20],sea:1.5},
  // Swimming starts at 10. Points off are on the 1 to 10 scale. Air and water count when below the figure.
  // Hot air and light wind matter most; sea temperature is mainly information.
  swim:{waves:[1,1.5,2,2.5,3,3.5],wavesOff:[1,2,4,6,8,10],bigWaves:1.5,wind:[10,15,20],windOff:[2,4,6],shelteredWind:[15,20],shelteredOff:[2,4],airBelow:[24,21,18],airOff:[2,4,6],waterBelow:[17],waterOff:[1]},
@@ -152,7 +154,7 @@ function newMoon(k){const r=Math.PI/180,M=(2.5534+29.1053567*k)*r,m=(201.5643+38
  return nz((2451550.09766+29.530588861*k-.4072*Math.sin(m)+.17241*Math.sin(M)+.01608*Math.sin(2*m)+.01039*Math.sin(2*F)+.00739*Math.sin(m-M)-.00514*Math.sin(m+M)+.00208*Math.sin(2*M)-2440587.5)*D-69e3)}
 function moon(day){const n=day+12*H;let k=Math.floor((n-Date.UTC(2000,0,6))/D/29.530588861)-1;while(newMoon(k+1)<=n)k++;
  const a=newMoon(k),b=newMoon(k+1),p=(n-a)/(b-a),dd=x=>Math.round((day-Math.floor(x/D)*D)/D),near=[dd(a),dd(b)];
- return{p,pts:near.some(x=>x===0||x===1)?2:near.some(x=>x===-1||x===-2)?1:0,name:p<.034||p>.966?'New moon':p<.216?'Waxing crescent':p<.284?'First quarter':p<.466?'Waxing gibbous':p<.534?'Full moon':p<.716?'Waning gibbous':p<.784?'Last quarter':'Waning crescent'}}
+ return{p,pts:near.some(x=>x>=-2&&x<=1)?LIMITS.beach.moon:0,name:p<.034||p>.966?'New moon':p<.216?'Waxing crescent':p<.284?'First quarter':p<.466?'Waxing gibbous':p<.534?'Full moon':p<.716?'Waning gibbous':p<.784?'Last quarter':'Waning crescent'}}
 
 // ---- Forecast readers. Where models disagree, take the higher sea and the midpoint of air temperature, wind and gusts.
 // Both wind forecasts are kept (w1, w2, g1, g2) to show them and so that gust warnings use the higher one. ----
@@ -204,9 +206,9 @@ function world(fc,EX){
    if(base){if(c.per>=L.longPeriod)s++;if(c.per<L.shortPeriod)s--;if(c.sdir<78.75||c.sdir>213.75)s-=2;else if(c.sdir>191.25)s-=1;
     s-=c.wind>L.windBad||(k==='onshore'&&c.wind>L.onshoreBad)?2:k==='cross-shore'||k==='onshore'?1:0}
    return{s:clamp(s-off),stop,stats:[['Swell',c.sea-c.swell>=.1?len(c.swell).toFixed(1)+' to '+m1(c.sea):m1(c.swell),'from the '+dn(c.sdir)],perF(c),windF(c,k),tide],notes:notes(c.two)}},
-  fish(c,hrs,low){const L=LIMITS.fish;
+  fish(c,hrs,low,size){const L=LIMITS.fish;
    const wind=Math.max(steps(c.wind,L.wind,L.windOff),steps(c.gust,L.gust,L.off)),short=hrs<L.hours[0]-.01?L.shortOff[0]:hrs<L.hours[1]-.01?L.shortOff[1]:0;
-   return{s:clamp(5-wind-steps(c.sea,L.sea,L.off)-short),stop:stopAll(c)||(c.sea>=LIMITS.stop.boatSea?`${m1(c.sea)} swell`:null),stats:[windF(c,c.far?'5 km out'+(c.peak!=null?', highest '+hr(c.peak):''):''),['Gusts',knR(c.gustTwo,c.gust),c.est?'estimate':c.far?'5 km out':''],swellF(c),['Low tide',tm(low.t),m1(low.h)]],notes:notes(c.two||c.gustTwo,c.wind>L.whiteCaps?'White caps likely':'',short?`Short window, ${+hrs.toFixed(1)} h`:'','Launch call is yours')}},
+   return{s:clamp(5-wind-steps(c.sea,L.sea,L.off)-short),stop:stopAll(c)||(c.sea>=LIMITS.stop.boatSea?`${m1(c.sea)} swell`:null),stats:[windF(c,c.far?'5 km out'+(c.peak!=null?', highest '+hr(c.peak):''):''),['Gusts',knR(c.gustTwo,c.gust),c.est?'estimate':c.far?'5 km out':''],swellF(c),['Low tide',tm(low.t),m1(low.h)+(size?`, ${size} tide`:'')]],notes:notes(c.two||c.gustTwo,c.wind>L.whiteCaps?'White caps likely':'',short?`Short window, ${+hrs.toFixed(1)} h`:'','Launch call is yours')}},
   beach(c,hi,d){const L=LIMITS.beach;const stop=stopAll(c)||(c.sea>=LIMITS.stop.beachSea?`${m1(c.sea)} swell`:null),dusk=Math.min(Math.abs(hi-d.sr),Math.abs(hi-d.ss))<=L.duskMinutes*6e4;
    return{s:clamp(L.start+(dusk?1:0)+d.moon.pts-steps(c.wind,L.wind,[1,2])-(c.sea>L.sea?1:0)),stop,stats:[['High tide',tm(hi),dusk?(Math.abs(hi-d.sr)<Math.abs(hi-d.ss)?'near dawn':'near dusk'):''],windF(c),swellF(c),['Moon',d.moon.name,d.moon.pts&&d.moon.name!=='New moon'?'near new moon':'']],notes:notes(c.two)}},
   water(a,c,t,d){const L=LIMITS[a],r=wet(t),swim=a==='swim',stop=stopAll(c)||(!swim&&c.sea>LIMITS.stop.diveSea?`${m1(c.sea)} swell`:r?'Heavy rain in the last 3 days':null);
@@ -228,6 +230,8 @@ function world(fc,EX){
   return{...m,x:best[0].x,y:best.at(-1).y,over:!left.length}}
  function day(t0,N){
   const d={t0,...sun(t0),moon:moon(t0),a:{},all:{},w:{surf:[],fish:[],beach:[]}},put=(a,l)=>{const left=l.filter(q=>q.y>N+15*6e4),pool=left.length?left:l;d.all[a]=pool;const v=q=>q.s==null?-2:q.stop?-1:q.s,mid=q=>{const m=(q.x+q.y)/2;return(m>d.sr&&m<d.ss?.1:0)+(q.hrs||0)*.01};d.a[a]=pool.length?{...pool.reduce((p,q)=>v(q)+mid(q)>v(p)+mid(p)?q:p),over:!left.length}:{s:null,none:1}};
+  const rg=EX.slice(1).map((e,i)=>[(e.t+EX[i].t)/2,Math.abs(e.h-EX[i].h)]).filter(q=>q[0]>=t0&&q[0]<t0+D).map(q=>q[1]),mv=rg.length?mean(rg):null,TS=LIMITS.tideSize;
+  d.tide=mv==null?null:{range:mv,size:mv<TS[0]?'small':mv<TS[1]?'average':'big'};
   const sf=[],fi=[];EX.forEach((e,i)=>{const p=EX[i-1];if(e.t<t0-D||e.t>t0+2*D||!p||!e.k)return;
    const m=(e.t+p.t)/2;if(m-H>=d.sr-6e4&&m+H<=d.ss+6e4){d.w.surf.push([m-H,m+H]);const c=cond(m-H,m+H);sf.push({x:m-H,y:m+H,s:null,...(c&&S.surf(c,['Mid tide',tm(m),'rising']))})}
    if(e.t>=t0&&e.t<t0+D){const x=e.t-2*H,y=e.t+H,c=cond(x,y);d.w.beach.push([x,y]);fi.push({x,y,s:null,...(c&&S.beach(c,e.t,d))})}});
@@ -240,7 +244,7 @@ function world(fc,EX){
   d.a.camp={x:t0,y:t0+D,s:null,...(S.camp(Math.max(t0,Math.min(N,t0+18*H)),t0+D+5*H,d)||S.camp(Math.max(t0,Math.min(N,t0+18*H)),t0+D-H,d))};
   // Boat fishing: 2 h either side of low tide, first light to dusk. A rating only, the family decides at the beach.
   const FD=LIMITS.fish.day,B0=FD?t0+FD[0]*H:d.sr-LIMITS.fish.twilight*6e4,B1=FD?t0+FD[1]*H:d.ss+LIMITS.fish.twilight*6e4,lw=EX.filter(e=>!e.k&&e.t>t0-3*H&&e.t<t0+D+3*H).map(e=>[Math.max(e.t-2*H,B0),Math.min(e.t+2*H,B1),e]).filter(x=>x[1]-x[0]>=H/4);
-  d.w.fish=lw;put('fish',lw.map(([x,y,e])=>{const c=cond(x,y,true),hrs=(y-x)/H;return{x,y,hrs,c,s:null,...(c&&S.fish(c,hrs,e))}}));
+  d.w.fish=lw;put('fish',lw.map(([x,y,e])=>{const c=cond(x,y,true),hrs=(y-x)/H;return{x,y,hrs,c,s:null,...(c&&S.fish(c,hrs,e,d.tide?.size))}}));
   d.hr=[...Array(24).keys()].map(i=>({t:t0+i*H,...by[t0+i*H]}));
   const r=(k,...f)=>{const a=vals(k,t0,t0+D-H),b=[k,...f].flatMap(x=>vals(x,t0,t0+D-H));return a.length>=Math.min(12,Math.max(1,Math.floor((t0+D-N)/H)-1))?[min(b),max(a)]:null};
   const day8=d.hr.filter(h=>h.t>=t0+8*H&&h.t<=t0+18*H&&h.code!=null),sky=skyOf(day8.length?day8:d.hr);
@@ -295,9 +299,9 @@ function draw(){
   $('wxn').textContent=((v.windTwo&&v.gust?`Wind forecasts disagree: the highest wind is ${knR(v.windTwo,v.wind[1])}. Gusts to ${knR(v.gustTwo,v.gust[1])}. `:gap?'A wind range means the forecasts disagree. ':'')+(fc.gustEst?'Gusts are an estimate. ':'')+($('wxt').innerHTML.includes('<td>–</td>')?'A dash means the current weather source has no figure for that time.':'')).trim();$('wxn').hidden=!$('wxn').textContent}
  $('cond').innerHTML=row('Swell',R(v.sea,lenU(),x=>len(x).toFixed(1)),v.sea&&c.sdir!=null?`from the ${dn(c.sdir)} at ${Math.round(c.per)} s`:'')
  +row(v.owind?'Wind at the beach':'Wind',v.windTwo?knR(v.windTwo,v.wind[1]):R(v.wind,spdU(),x=>Math.round(spd(x))),v.gust?(v.windTwo?'highest wind, <b>forecasts disagree</b><br>':'')+`${dn(c.wdir)}${c.t!=null?' at '+tm(c.t).replace(':00',''):''}, gusts to ${knR(v.gustTwo,v.gust[1])}${est}`:'')
- +(v.owind?row('Wind 5 km out',v.oTwo?knR(v.oTwo,v.owind[1]):R(v.owind,spdU(),x=>Math.round(spd(x))),v.oTwo?'highest wind, <b>forecasts disagree</b>':'used for Boat'):'')+tide(1)+tide(0)
+ +(v.owind?row('Wind 5 km out',v.oTwo?knR(v.oTwo,v.owind[1]):R(v.owind,spdU(),x=>Math.round(spd(x))),v.oTwo?'highest wind, <b>forecasts disagree</b>':'used for Boat'):'')+tide(1)+tide(0)+(d.tide?row('Tide size',d.tide.size[0].toUpperCase()+d.tide.size.slice(1),`about ${m1(d.tide.range)} between high and low`):'')
  +row('Weather',v.temp?R(v.temp,'°'):'No forecast',v.temp?wx(v.sky)+(v.rain!=null?', '+(v.rain<.2?'dry':v.rain.toFixed(1)+' mm'):''):'')
- +row('UV index',v.uv==null?'No forecast':Math.round(v.uv),v.uv==null?'':v.uv>=3?'cover up, sunscreen on':'low')
+ +row('UV index',v.uv==null?'No forecast':Math.round(v.uv),v.uv==null?'':Math.round(v.uv)>=3?'cover up, sunscreen on':'low')
  +row('Water',v.sst==null?'No forecast':Math.round(v.sst)+'°','at the surface')
  +row('Sun',tm(d.sr),'sets '+tm(d.ss))+row('Moon',d.moon.name,Math.round((1-Math.cos(2*Math.PI*d.moon.p))*50)+'% lit');
  const F=DAYS.filter(known),bar=(x,a)=>{const q=rating(x.a[a]);return q==null?'<span>No rating</span>':a==='surf'?`<i class="${tier(q)}" style="width:${q*8.5}%"></i><span class="q ${tier(q)}">${q}</span>`:`<span class="q ${tier(q)}">${q}</span><i class="${tier(q)}" style="width:${q*8.5}%"></i>`};
@@ -331,7 +335,7 @@ function scene(d){
  g+=tx(sr-5,S0+20,'Sunrise','text-anchor="end"')+tx(sr-5,S0+35,tm(d.sr),'text-anchor="end"');
  const nx=today?X(N):-1,near=nx>ss-95&&nx<ss,sx=near&&nx>ss-55?nx-5:ss-5,sy=near?10:0;g+=tx(sx,S0+20+sy,'Sunset','text-anchor="end"')+tx(sx,S0+35+sy,tm(d.ss),'text-anchor="end"');
  g+=`<path d="${p}V${TB}H0Z" fill="var(--sea)"/><path d="${p}" fill="none" stroke="#fff" stroke-width="3"/>`;
- g+=tx(12,TB-12,'Tide','class="t"');
+ g+=d.tide?tx(12,TB-27,d.tide.size[0].toUpperCase()+d.tide.size.slice(1),'class="t"')+tx(12,TB-12,'tide','class="t"'):tx(12,TB-12,'Tide','class="t"');
  EX.filter(e=>e.t>=d.t0&&e.t<end).forEach(e=>{const x=Math.max(G-14,Math.min(W-30,X(e.t))),y=Y(e.h);
   // A high tide too near the edge to fit under the curve is labelled above it
   if(e.k&&Math.abs(x-X(e.t))>6){const r=x>W/2,o=r?'text-anchor="end"':'',ex=r?W-4:G-34;g+=tx(ex,y-24,tm(e.t),o)+tx(ex,y-9,'High '+m1(e.h),o);return}

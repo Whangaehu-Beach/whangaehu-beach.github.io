@@ -9,7 +9,9 @@ const LIMITS={
  // Boat fishing: 5 points (rated 10), less the off points below. Each point is 2 on the 1 to 10 scale.
  // Wind is the forecast 5 km out, where the beach's shelter ends. White caps start at about 12 knots. The steps are fitted to the family's own ratings on 28 to 30 December.
  fish:{day:null,twilight:30,whiteCaps:12,wind:[6,10,12,18,22],windOff:[.5,1,2,3,4],gust:[15,20,25],sea:[1.25,1.5,2],off:[1,2,3],hours:[2,4],shortOff:[1.5,.5]},
- beach:{start:2,duskMinutes:65,wind:[15,20],sea:1.5},
+ // Rise and fall in metres: small below the first, big from the second. Each size is about a third of days, 2027 to 2029
+ tideSize:[1.13,1.36],
+ beach:{start:2,moon:.5,duskMinutes:65,wind:[15,20],sea:1.5},
  // Swimming starts at 10. Points off are on the 1 to 10 scale. Air and water count when below the figure.
  // Hot air and light wind matter most; sea temperature is mainly information.
  swim:{waves:[1,1.5,2,2.5,3,3.5],wavesOff:[1,2,4,6,8,10],bigWaves:1.5,wind:[10,15,20],windOff:[2,4,6],shelteredWind:[15,20],shelteredOff:[2,4],airBelow:[24,21,18],airOff:[2,4,6],waterBelow:[17],waterOff:[1]},
@@ -52,7 +54,7 @@ function newMoon(k){const r=Math.PI/180,M=(2.5534+29.1053567*k)*r,m=(201.5643+38
  return nz((2451550.09766+29.530588861*k-.4072*Math.sin(m)+.17241*Math.sin(M)+.01608*Math.sin(2*m)+.01039*Math.sin(2*F)+.00739*Math.sin(m-M)-.00514*Math.sin(m+M)+.00208*Math.sin(2*M)-2440587.5)*D-69e3)}
 function moon(day){const n=day+12*H;let k=Math.floor((n-Date.UTC(2000,0,6))/D/29.530588861)-1;while(newMoon(k+1)<=n)k++;
  const a=newMoon(k),b=newMoon(k+1),p=(n-a)/(b-a),dd=x=>Math.round((day-Math.floor(x/D)*D)/D),near=[dd(a),dd(b)];
- return{p,pts:near.some(x=>x===0||x===1)?2:near.some(x=>x===-1||x===-2)?1:0,name:p<.034||p>.966?'New moon':p<.216?'Waxing crescent':p<.284?'First quarter':p<.466?'Waxing gibbous':p<.534?'Full moon':p<.716?'Waning gibbous':p<.784?'Last quarter':'Waning crescent'}}
+ return{p,pts:near.some(x=>x>=-2&&x<=1)?LIMITS.beach.moon:0,name:p<.034||p>.966?'New moon':p<.216?'Waxing crescent':p<.284?'First quarter':p<.466?'Waxing gibbous':p<.534?'Full moon':p<.716?'Waning gibbous':p<.784?'Last quarter':'Waning crescent'}}
 
 // ---- Forecast readers. Where models disagree, take the higher sea and the midpoint of air temperature, wind and gusts.
 // Both wind forecasts are kept (w1, w2, g1, g2) to show them and so that gust warnings use the higher one. ----
@@ -104,9 +106,9 @@ function world(fc,EX){
    if(base){if(c.per>=L.longPeriod)s++;if(c.per<L.shortPeriod)s--;if(c.sdir<78.75||c.sdir>213.75)s-=2;else if(c.sdir>191.25)s-=1;
     s-=c.wind>L.windBad||(k==='onshore'&&c.wind>L.onshoreBad)?2:k==='cross-shore'||k==='onshore'?1:0}
    return{s:clamp(s-off),stop,stats:[['Swell',c.sea-c.swell>=.1?len(c.swell).toFixed(1)+' to '+m1(c.sea):m1(c.swell),'from the '+dn(c.sdir)],perF(c),windF(c,k),tide],notes:notes(c.two)}},
-  fish(c,hrs,low){const L=LIMITS.fish;
+  fish(c,hrs,low,size){const L=LIMITS.fish;
    const wind=Math.max(steps(c.wind,L.wind,L.windOff),steps(c.gust,L.gust,L.off)),short=hrs<L.hours[0]-.01?L.shortOff[0]:hrs<L.hours[1]-.01?L.shortOff[1]:0;
-   return{s:clamp(5-wind-steps(c.sea,L.sea,L.off)-short),stop:stopAll(c)||(c.sea>=LIMITS.stop.boatSea?`${m1(c.sea)} swell`:null),stats:[windF(c,c.far?'5 km out'+(c.peak!=null?', highest '+hr(c.peak):''):''),['Gusts',knR(c.gustTwo,c.gust),c.est?'estimate':c.far?'5 km out':''],swellF(c),['Low tide',tm(low.t),m1(low.h)]],notes:notes(c.two||c.gustTwo,c.wind>L.whiteCaps?'White caps likely':'',short?`Short window, ${+hrs.toFixed(1)} h`:'','Launch call is yours')}},
+   return{s:clamp(5-wind-steps(c.sea,L.sea,L.off)-short),stop:stopAll(c)||(c.sea>=LIMITS.stop.boatSea?`${m1(c.sea)} swell`:null),stats:[windF(c,c.far?'5 km out'+(c.peak!=null?', highest '+hr(c.peak):''):''),['Gusts',knR(c.gustTwo,c.gust),c.est?'estimate':c.far?'5 km out':''],swellF(c),['Low tide',tm(low.t),m1(low.h)+(size?`, ${size} tide`:'')]],notes:notes(c.two||c.gustTwo,c.wind>L.whiteCaps?'White caps likely':'',short?`Short window, ${+hrs.toFixed(1)} h`:'','Launch call is yours')}},
   beach(c,hi,d){const L=LIMITS.beach;const stop=stopAll(c)||(c.sea>=LIMITS.stop.beachSea?`${m1(c.sea)} swell`:null),dusk=Math.min(Math.abs(hi-d.sr),Math.abs(hi-d.ss))<=L.duskMinutes*6e4;
    return{s:clamp(L.start+(dusk?1:0)+d.moon.pts-steps(c.wind,L.wind,[1,2])-(c.sea>L.sea?1:0)),stop,stats:[['High tide',tm(hi),dusk?(Math.abs(hi-d.sr)<Math.abs(hi-d.ss)?'near dawn':'near dusk'):''],windF(c),swellF(c),['Moon',d.moon.name,d.moon.pts&&d.moon.name!=='New moon'?'near new moon':'']],notes:notes(c.two)}},
   water(a,c,t,d){const L=LIMITS[a],r=wet(t),swim=a==='swim',stop=stopAll(c)||(!swim&&c.sea>LIMITS.stop.diveSea?`${m1(c.sea)} swell`:r?'Heavy rain in the last 3 days':null);
@@ -128,6 +130,8 @@ function world(fc,EX){
   return{...m,x:best[0].x,y:best.at(-1).y,over:!left.length}}
  function day(t0,N){
   const d={t0,...sun(t0),moon:moon(t0),a:{},all:{},w:{surf:[],fish:[],beach:[]}},put=(a,l)=>{const left=l.filter(q=>q.y>N+15*6e4),pool=left.length?left:l;d.all[a]=pool;const v=q=>q.s==null?-2:q.stop?-1:q.s,mid=q=>{const m=(q.x+q.y)/2;return(m>d.sr&&m<d.ss?.1:0)+(q.hrs||0)*.01};d.a[a]=pool.length?{...pool.reduce((p,q)=>v(q)+mid(q)>v(p)+mid(p)?q:p),over:!left.length}:{s:null,none:1}};
+  const rg=EX.slice(1).map((e,i)=>[(e.t+EX[i].t)/2,Math.abs(e.h-EX[i].h)]).filter(q=>q[0]>=t0&&q[0]<t0+D).map(q=>q[1]),mv=rg.length?mean(rg):null,TS=LIMITS.tideSize;
+  d.tide=mv==null?null:{range:mv,size:mv<TS[0]?'small':mv<TS[1]?'average':'big'};
   const sf=[],fi=[];EX.forEach((e,i)=>{const p=EX[i-1];if(e.t<t0-D||e.t>t0+2*D||!p||!e.k)return;
    const m=(e.t+p.t)/2;if(m-H>=d.sr-6e4&&m+H<=d.ss+6e4){d.w.surf.push([m-H,m+H]);const c=cond(m-H,m+H);sf.push({x:m-H,y:m+H,s:null,...(c&&S.surf(c,['Mid tide',tm(m),'rising']))})}
    if(e.t>=t0&&e.t<t0+D){const x=e.t-2*H,y=e.t+H,c=cond(x,y);d.w.beach.push([x,y]);fi.push({x,y,s:null,...(c&&S.beach(c,e.t,d))})}});
@@ -140,7 +144,7 @@ function world(fc,EX){
   d.a.camp={x:t0,y:t0+D,s:null,...(S.camp(Math.max(t0,Math.min(N,t0+18*H)),t0+D+5*H,d)||S.camp(Math.max(t0,Math.min(N,t0+18*H)),t0+D-H,d))};
   // Boat fishing: 2 h either side of low tide, first light to dusk. A rating only, the family decides at the beach.
   const FD=LIMITS.fish.day,B0=FD?t0+FD[0]*H:d.sr-LIMITS.fish.twilight*6e4,B1=FD?t0+FD[1]*H:d.ss+LIMITS.fish.twilight*6e4,lw=EX.filter(e=>!e.k&&e.t>t0-3*H&&e.t<t0+D+3*H).map(e=>[Math.max(e.t-2*H,B0),Math.min(e.t+2*H,B1),e]).filter(x=>x[1]-x[0]>=H/4);
-  d.w.fish=lw;put('fish',lw.map(([x,y,e])=>{const c=cond(x,y,true),hrs=(y-x)/H;return{x,y,hrs,c,s:null,...(c&&S.fish(c,hrs,e))}}));
+  d.w.fish=lw;put('fish',lw.map(([x,y,e])=>{const c=cond(x,y,true),hrs=(y-x)/H;return{x,y,hrs,c,s:null,...(c&&S.fish(c,hrs,e,d.tide?.size))}}));
   d.hr=[...Array(24).keys()].map(i=>({t:t0+i*H,...by[t0+i*H]}));
   const r=(k,...f)=>{const a=vals(k,t0,t0+D-H),b=[k,...f].flatMap(x=>vals(x,t0,t0+D-H));return a.length>=Math.min(12,Math.max(1,Math.floor((t0+D-N)/H)-1))?[min(b),max(a)]:null};
   const day8=d.hr.filter(h=>h.t>=t0+8*H&&h.t<=t0+18*H&&h.code!=null),sky=skyOf(day8.length?day8:d.hr);

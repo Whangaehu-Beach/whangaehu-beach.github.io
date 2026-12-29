@@ -43,9 +43,9 @@ function draw(){
   $('wxn').textContent=((v.windTwo&&v.gust?`Wind forecasts disagree: the highest wind is ${knR(v.windTwo,v.wind[1])}. Gusts to ${knR(v.gustTwo,v.gust[1])}. `:gap?'A wind range means the forecasts disagree. ':'')+(fc.gustEst?'Gusts are an estimate. ':'')+($('wxt').innerHTML.includes('<td>–</td>')?'A dash means the current weather source has no figure for that time.':'')).trim();$('wxn').hidden=!$('wxn').textContent}
  $('cond').innerHTML=row('Swell',R(v.sea,lenU(),x=>len(x).toFixed(1)),v.sea&&c.sdir!=null?`from the ${dn(c.sdir)} at ${Math.round(c.per)} s`:'')
  +row(v.owind?'Wind at the beach':'Wind',v.windTwo?knR(v.windTwo,v.wind[1]):R(v.wind,spdU(),x=>Math.round(spd(x))),v.gust?(v.windTwo?'highest wind, <b>forecasts disagree</b><br>':'')+`${dn(c.wdir)}${c.t!=null?' at '+tm(c.t).replace(':00',''):''}, gusts to ${knR(v.gustTwo,v.gust[1])}${est}`:'')
- +(v.owind?row('Wind 5 km out',v.oTwo?knR(v.oTwo,v.owind[1]):R(v.owind,spdU(),x=>Math.round(spd(x))),v.oTwo?'highest wind, <b>forecasts disagree</b>':'used for Boat'):'')+tide(1)+tide(0)
+ +(v.owind?row('Wind 5 km out',v.oTwo?knR(v.oTwo,v.owind[1]):R(v.owind,spdU(),x=>Math.round(spd(x))),v.oTwo?'highest wind, <b>forecasts disagree</b>':'used for Boat'):'')+tide(1)+tide(0)+(d.tide?row('Tide size',d.tide.size[0].toUpperCase()+d.tide.size.slice(1),`about ${m1(d.tide.range)} between high and low`):'')
  +row('Weather',v.temp?R(v.temp,'°'):'No forecast',v.temp?wx(v.sky)+(v.rain!=null?', '+(v.rain<.2?'dry':v.rain.toFixed(1)+' mm'):''):'')
- +row('UV index',v.uv==null?'No forecast':Math.round(v.uv),v.uv==null?'':v.uv>=3?'cover up, sunscreen on':'low')
+ +row('UV index',v.uv==null?'No forecast':Math.round(v.uv),v.uv==null?'':Math.round(v.uv)>=3?'cover up, sunscreen on':'low')
  +row('Water',v.sst==null?'No forecast':Math.round(v.sst)+'°','at the surface')
  +row('Sun',tm(d.sr),'sets '+tm(d.ss))+row('Moon',d.moon.name,Math.round((1-Math.cos(2*Math.PI*d.moon.p))*50)+'% lit');
  const F=DAYS.filter(known),bar=(x,a)=>{const q=rating(x.a[a]);return q==null?'<span>No rating</span>':a==='surf'?`<i class="${tier(q)}" style="width:${q*8.5}%"></i><span class="q ${tier(q)}">${q}</span>`:`<span class="q ${tier(q)}">${q}</span><i class="${tier(q)}" style="width:${q*8.5}%"></i>`};
@@ -79,7 +79,7 @@ function scene(d){
  g+=tx(sr-5,S0+20,'Sunrise','text-anchor="end"')+tx(sr-5,S0+35,tm(d.sr),'text-anchor="end"');
  const nx=today?X(N):-1,near=nx>ss-95&&nx<ss,sx=near&&nx>ss-55?nx-5:ss-5,sy=near?10:0;g+=tx(sx,S0+20+sy,'Sunset','text-anchor="end"')+tx(sx,S0+35+sy,tm(d.ss),'text-anchor="end"');
  g+=`<path d="${p}V${TB}H0Z" fill="var(--sea)"/><path d="${p}" fill="none" stroke="#fff" stroke-width="3"/>`;
- g+=tx(12,TB-12,'Tide','class="t"');
+ g+=d.tide?tx(12,TB-27,d.tide.size[0].toUpperCase()+d.tide.size.slice(1),'class="t"')+tx(12,TB-12,'tide','class="t"'):tx(12,TB-12,'Tide','class="t"');
  EX.filter(e=>e.t>=d.t0&&e.t<end).forEach(e=>{const x=Math.max(G-14,Math.min(W-30,X(e.t))),y=Y(e.h);
   // A high tide too near the edge to fit under the curve is labelled above it
   if(e.k&&Math.abs(x-X(e.t))>6){const r=x>W/2,o=r?'text-anchor="end"':'',ex=r?W-4:G-34;g+=tx(ex,y-24,tm(e.t),o)+tx(ex,y-9,'High '+m1(e.h),o);return}
