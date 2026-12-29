@@ -39,11 +39,11 @@ function draw(){
  if(!dry){const cell=(a,b)=>`<span><b>${a}</b>${b}</span>`,uv=v.uv==null?null:Math.round(v.uv);
   $('wxs').innerHTML=`<span class="k0">${icon(v.sky)}${cell(R(v.temp,'°').replace(' to ','–'),wx(v.sky))}</span>`+cell(v.wind?`${knR(v.windTwo,v.wind[1],'–')} ${dn(c.wdir)}`:'No forecast',v.windTwo?'Forecasts disagree':v.gust?'Gusts '+knR(v.gustTwo,v.gust[1],'–'):'Wind')+cell(v.rain==null?'No forecast':v.rain<.2?'Dry':(v.rain<10?v.rain.toFixed(1):Math.round(v.rain))+' mm','Rain')+cell(uv??'–',uv==null?'No UV yet':'UV '+(uv<3?'low':uv<6?'moderate':uv<8?'high':uv<11?'very high':'extreme'));
   let gap=false;const num2=(two,x)=>{if(two)gap=true;return two?two.map(q=>Math.round(spd(q))).join('–'):Math.round(spd(x))};const T=[9,12,15,18].map(h=>d.hr[h]),no='<td>–</td>',tr=(n,f)=>`<tr><th scope="row">${n}</th>${T.map((h,i)=>f(h,i)??no).join('')}</tr>`;
-  $('wxt').innerHTML=`<tr><td></td>${T.map(h=>`<th scope="col">${tm(h.t).replace(':00','').replace('12 pm','Noon')}</th>`).join('')}</tr>`+tr('Sky',h=>h.code==null?null:`<td>${icon(h.code)}</td>`)+tr('Temp',h=>h.temp==null?null:`<td>${Math.round(h.temp)}°</td>`)+tr('Wind,'+spdU(),h=>{if(h.wind==null)return null;const two=apart(h.w1,h.w2);return`<td>${num2(two,h.wind)}<small>${dn(h.wdir)}</small></td>`})+tr('Gusts,'+spdU(),h=>h.gust==null?null:`<td>${num2(apart(h.g1,h.g2),h.gust)}</td>`)+tr('Rain, mm',h=>h.rain==null?null:`<td>${h.rain<.05?0:h.rain.toFixed(1)}</td>`)+tr('Humidity',h=>h.hum==null?null:`<td>${Math.round(h.hum)}%</td>`)+tr('UV',h=>h.uv==null?null:`<td>${Math.round(h.uv)}</td>`);
+  $('wxt').innerHTML=`<tr><td></td>${T.map(h=>`<th scope="col">${tm(h.t).replace(':00','').replace('12 pm','Noon')}</th>`).join('')}</tr>`+tr('Sky',h=>h.code==null?null:`<td>${icon(h.code)}</td>`)+tr('Temp',h=>h.temp==null?null:`<td>${Math.round(h.temp)}°</td>`)+tr('Wind,'+spdU(),h=>{if(h.wind==null)return null;const two=apart(h.w1,h.w2);return`<td>${num2(two,h.wind)}<small>${dn(h.wdir)}</small></td>`})+tr('Gusts,'+spdU(),h=>h.gust==null?null:`<td>${num2(apart(h.g1,h.g2),h.gust)}</td>`)+(d.hr.some(h=>h.owind!=null)?tr('5 km out,'+spdU(),h=>h.owind==null?null:`<td>${num2(apart(h.ow1,h.ow2),h.owind)}<small>${dn(h.owdir)}</small></td>`):'')+tr('Rain, mm',h=>h.rain==null?null:`<td>${h.rain<.05?0:h.rain.toFixed(1)}</td>`)+tr('Humidity',h=>h.hum==null?null:`<td>${Math.round(h.hum)}%</td>`)+tr('UV',h=>h.uv==null?null:`<td>${Math.round(h.uv)}</td>`);
   $('wxn').textContent=((v.windTwo&&v.gust?`Wind forecasts disagree: the highest wind is ${knR(v.windTwo,v.wind[1])}. Gusts to ${knR(v.gustTwo,v.gust[1])}. `:gap?'A wind range means the forecasts disagree. ':'')+(fc.gustEst?'Gusts are an estimate. ':'')+($('wxt').innerHTML.includes('<td>–</td>')?'A dash means the current weather source has no figure for that time.':'')).trim();$('wxn').hidden=!$('wxn').textContent}
  $('cond').innerHTML=row('Swell',R(v.sea,lenU(),x=>len(x).toFixed(1)),v.sea&&c.sdir!=null?`from the ${dn(c.sdir)} at ${Math.round(c.per)} s`:'')
- +row('Wind',v.windTwo?knR(v.windTwo,v.wind[1]):R(v.wind,spdU(),x=>Math.round(spd(x))),v.gust?(v.windTwo?'highest wind, <b>forecasts disagree</b><br>':'')+`${dn(c.wdir)}${c.t!=null?' at '+tm(c.t).replace(':00',''):''}, gusts to ${knR(v.gustTwo,v.gust[1])}${est}`:'')
- +tide(1)+tide(0)
+ +row(v.owind?'Wind at the beach':'Wind',v.windTwo?knR(v.windTwo,v.wind[1]):R(v.wind,spdU(),x=>Math.round(spd(x))),v.gust?(v.windTwo?'highest wind, <b>forecasts disagree</b><br>':'')+`${dn(c.wdir)}${c.t!=null?' at '+tm(c.t).replace(':00',''):''}, gusts to ${knR(v.gustTwo,v.gust[1])}${est}`:'')
+ +(v.owind?row('Wind 5 km out',v.oTwo?knR(v.oTwo,v.owind[1]):R(v.owind,spdU(),x=>Math.round(spd(x))),v.oTwo?'highest wind, <b>forecasts disagree</b>':'used for Boat'):'')+tide(1)+tide(0)
  +row('Weather',v.temp?R(v.temp,'°'):'No forecast',v.temp?wx(v.sky)+(v.rain!=null?', '+(v.rain<.2?'dry':v.rain.toFixed(1)+' mm'):''):'')
  +row('UV index',v.uv==null?'No forecast':Math.round(v.uv),v.uv==null?'':v.uv>=3?'cover up, sunscreen on':'low')
  +row('Water',v.sst==null?'No forecast':Math.round(v.sst)+'°','at the surface')
@@ -51,14 +51,14 @@ function draw(){
  const F=DAYS.filter(known),bar=(x,a)=>{const q=rating(x.a[a]);return q==null?'<span>No rating</span>':a==='surf'?`<i class="${tier(q)}" style="width:${q*8.5}%"></i><span class="q ${tier(q)}">${q}</span>`:`<span class="q ${tier(q)}">${q}</span><i class="${tier(q)}" style="width:${q*8.5}%"></i>`};
  $('mirror').innerHTML='<strong>Boat</strong><span></span><strong>Surf</strong>'+F.map(x=>`<div class="l">${bar(x,'fish')}</div><button data-i="${DAYS.indexOf(x)}">${fmt(x.t0,{weekday:'short'})} ${fmt(x.t0,{day:'numeric'})}</button><div>${bar(x,'surf')}</div>`).join('')+'<em>Tap a day to see it in full.</em>';
  $('prov').textContent=(isLive?'Live now. ':'This copy could not reach live data, so it is showing a saved forecast. ')+'Waves are the GFS and ECMWF models from Open-Meteo. '+(fc.src==='met'?'Weather is from MET Norway, which gives no gusts here, so gusts are the average wind plus 50%. It also gives no past rain, so the heavy rain warning is only partly checked.':'Weather is from Open-Meteo.');
- scene(d);$('hs').textContent='Highest swell, '+(UNIT.ft?'feet':'metres');$('hw').textContent='Highest wind, with gusts above, '+(UNIT.kph?'kph':'knots');
+ scene(d);$('hs').textContent='Highest swell, '+(UNIT.ft?'feet':'metres');$('hw').textContent='Highest wind at the beach, with gusts above, '+(UNIT.kph?'kph':'knots');
  const cv=(k,u)=>x=>x.v[k]&&x.v[k].map(u);bars('cs',F,cv('sea',len),null,UNIT.ft?10:3.2,UNIT.ft?3:1,x=>x.toFixed(1));bars('cw',F,cv('wind',spd),cv('gust',spd),UNIT.kph?60:30,UNIT.kph?20:10,Math.round)}
 // The day chart. All rows share one time axis, with names in the space left of midnight.
 let geo=null,cur=null;
 const tideAt=t=>{for(let i=1;i<EX.length;i++)if(EX[i].t>=t&&EX[i-1].t<=t){const a=EX[i-1],b=EX[i];return{h:a.h+(b.h-a.h)*(1-Math.cos(Math.PI*(t-a.t)/(b.t-a.t)))/2,up:b.k}}return{h:.9,up:1}};
 const barTime=(a,b)=>span(a,b).replace(/:00/g,'');
 function scene(d){
- const el=$('scene'),W=el.clientWidth,G=W<600?92:120,X=t=>G+(t-d.t0)/D*(W-G),list=A.filter(a=>a!=='camp'),S0=10+list.length*26,Y=h=>S0+126-h/1.9*62,TB=S0+184,row=50,Ht=TB+2*row+26,end=d.t0+D;
+ const el=$('scene'),W=el.clientWidth,G=W<600?92:120,X=t=>G+(t-d.t0)/D*(W-G),list=A.filter(a=>a!=='camp'),S0=10+list.length*26,Y=h=>S0+126-h/1.9*62,TB=S0+184,row=50,out=d.hr.some(h=>h.owind!=null),Ht=TB+(out?3:2)*row+26,end=d.t0+D;
  el.style.height=Ht+'px';el.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
  const N=now(),today=N>=d.t0&&N<end,sr=X(d.sr),ss=X(d.ss),tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
  let p='';const from=d.t0-G/(W-G)*D;for(let i=0;i<=120;i++){const t=from+(end-from)*i/120;p+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(tideAt(t).h).toFixed(1)}
@@ -87,10 +87,12 @@ function scene(d){
  // Wind and swell, hour by hour
  g+=`<rect y="${TB}" width="${W}" height="${Ht-TB}" fill="var(--deep)"/>`;
  [[6,'6 am'],[12,'Noon'],[18,'6 pm']].forEach(([h,s])=>{const x=X(d.t0+h*H);g+=`<line x1="${x}" x2="${x}" y1="${TB}" y2="${Ht-20}" stroke="#fff" opacity=".5"/>`+tx(x,Ht-6,s,'class="t" text-anchor="middle"')});
- [['Wind','wind',spd,20,Math.round],['Swell','sea',len,2.5,v=>v.toFixed(1)]].forEach(([n,k,u,top,lab],i)=>{const b=TB+(i+1)*row,mx=Math.max(top,...d.hr.map(h=>h[k]||0)),cw=(W-G)/24;
-  g+=tx(12,b-18,n,'class="t"')+tx(12,b-3,k==='wind'?(UNIT.kph?'kph':'knots'):(UNIT.ft?'feet':'metres'),'class="t"');
+ // Both winds share one scale. The number sits on the highest hour of the Boat window in the 5 km out row, so it matches the Boat rating.
+ const boat=d.a.fish,inB=d.hr.map((h,j)=>j).filter(j=>out&&boat.x!=null&&d.hr[j].owind!=null&&d.hr[j].t>=boat.x-H/2&&d.hr[j].t<=boat.y+H/2),pk=inB.length?inB.reduce((p,j)=>d.hr[j].owind>d.hr[p].owind?j:p):null,topW=Math.max(20,...d.hr.map(h=>Math.max(h.wind||0,h.owind||0)));
+ [[out?'Beach wind':'Wind','wind',spd,topW,Math.round],out&&['5 km out','owind',spd,topW,Math.round],['Swell','sea',len,2.5,v=>v.toFixed(1)]].filter(Boolean).forEach(([n,k,u,top,lab],i)=>{const b=TB+(i+1)*row,mx=Math.max(top,...d.hr.map(h=>h[k]||0)),cw=(W-G)/24,mark=j=>k==='owind'&&pk!=null?j===pk||(j%6===3&&Math.abs(j-pk)>2):j%6===3;
+  g+=tx(12,b-18,n,'class="t"')+tx(12,b-3,k!=='sea'?(UNIT.kph?'kph':'knots'):(UNIT.ft?'feet':'metres'),'class="t"');
   if(!d.hr.some(h=>h[k]!=null))g+=tx(G,b-6,'No forecast yet','class="t"');
-  d.hr.forEach((h,j)=>{if(h[k]==null)return;const z=h[k]/mx*(row-22);g+=`<rect x="${X(h.t)+.5}" y="${b-z}" width="${cw-1}" height="${z}" fill="#fff" opacity=".45"/>`;if(j%6===3)g+=tx(X(h.t)+cw/2,b-z-4,lab(u(h[k])),'class="t" text-anchor="middle"')})});
+  d.hr.forEach((h,j)=>{if(h[k]==null)return;const z=h[k]/mx*(row-22);g+=`<rect x="${X(h.t)+.5}" y="${b-z}" width="${cw-1}" height="${z}" fill="#fff" opacity=".45"/>`;if(mark(j))g+=tx(X(h.t)+cw/2,b-z-4,lab(u(h[k])),'class="t" text-anchor="middle"')})});
  if(today){const x=X(N),r=x>W-60;g+=`<path d="M${x} ${S0}V${Y(tideAt(N).h)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 4"/>`+tx(x+(r?-5:5),S0+10,'Now',r?'text-anchor="end"':'')}
  g+='<g id="cur"></g>';
  el.innerHTML=g;geo={d,W,G,S0,Ht};
@@ -99,9 +101,9 @@ function scene(d){
 function readout(){
  const{d,W,G,Ht}=geo;if(cur==null){$('read').textContent='Slide along the chart to see any time.';$('cur').innerHTML='';$('scene').setAttribute('aria-valuetext','No time chosen');return}
  const q=tideAt(cur),h=d.hr[Math.max(0,Math.min(23,Math.round((cur-d.t0)/H)))],x=G+(cur-d.t0)/D*(W-G);
- const s=`Tide ${m1(q.h)} ${q.up?'rising':'falling'}`+(h.wind!=null?`, wind ${knR(apart(h.w1,h.w2),h.wind,'–')} ${dn(h.wdir)}`:'')+(h.sea!=null?`, swell ${m1(h.sea)}`:'');
- $('read').innerHTML=`<b>${tm(cur)}</b> ${s}`;$('cur').innerHTML=`<path d="M${x} 4V${Ht-20}" stroke="#fff" stroke-width="5"/><path d="M${x} 4V${Ht-20}" stroke="var(--red)" stroke-width="2"/>`;
- $('scene').setAttribute('aria-valuetext',tm(cur)+'. '+s);$('scene').setAttribute('aria-valuenow',Math.round((cur-d.t0)/6e4))}
+ const s=`Tide ${m1(q.h)} ${q.up?'rising':'falling'}`+(h.sea!=null?`, swell ${m1(h.sea)}`:''),w=h.wind==null?'':`Wind ${knR(apart(h.w1,h.w2),h.wind,'–')} ${dn(h.wdir)}`+(h.owind!=null?` at the beach, ${knR(apart(h.ow1,h.ow2),h.owind,'–')} ${dn(h.owdir)} 5 km out`:'');
+ $('read').innerHTML=`<b>${tm(cur)}</b> ${s}${w?'<br>'+w:''}`;$('cur').innerHTML=`<path d="M${x} 4V${Ht-20}" stroke="#fff" stroke-width="5"/><path d="M${x} 4V${Ht-20}" stroke="var(--red)" stroke-width="2"/>`;
+ $('scene').setAttribute('aria-valuetext',tm(cur)+'. '+s+'. '+w);$('scene').setAttribute('aria-valuenow',Math.round((cur-d.t0)/6e4))}
 const seek=t=>{cur=Math.max(geo.d.t0,Math.min(geo.d.t0+D-6e4,Math.round(t/3e5)*3e5));readout()};
 const seekX=e=>{const r=$('scene').getBoundingClientRect();seek(geo.d.t0+(e.clientX-r.left-geo.G)/(geo.W-geo.G)*D)};
 // A swipe that turns into a page scroll must not leave the line behind, so put back what was there.

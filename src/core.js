@@ -5,7 +5,7 @@ const LIMITS={
  surf:{size:[[1.8001,3],[1.2,4],[.9,3],[.6,2],[.4,1]],longPeriod:11,shortPeriod:7,strong:2.0,windOk:5,onshoreBad:10,windBad:20},
  // Boat fishing: 5 points (rated 10), less the off points below. Each point is 2 on the 1 to 10 scale.
  // Wind is the forecast 5 km out, where the beach's shelter ends. White caps start at about 12 knots, when the family would not normally go out, so that rates 4 or less.
- fish:{wind:[8,10,12,16],windOff:[1,2,3,4],gust:[15,20,25],sea:[1.25,1.5,2],off:[1,2,3],hours:[2,4],shortOff:[2,1]},
+ fish:{whiteCaps:12,wind:[8,10,12,16],windOff:[1,2,3,4],gust:[15,20,25],sea:[1.25,1.5,2],off:[1,2,3],hours:[2,4],shortOff:[2,1]},
  beach:{start:2,duskMinutes:65,wind:[15,20],sea:1.5},
  // Swimming starts at 10. Points off are on the 1 to 10 scale. Air and water count when below the figure.
  // Hot air and light wind matter most; sea temperature is mainly information.
@@ -21,6 +21,7 @@ const DIRS='N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW'.split(' ');
 const dn=d=>d==null?'':DIRS[Math.round(d/22.5)%16];
 const fmt=(t,o)=>new Intl.DateTimeFormat('en-NZ',{timeZone:'UTC',...o}).format(t);
 const tm=t=>{const d=new Date(Math.round(t/6e4)*6e4),h=d.getUTCHours();return (h%12||12)+':'+String(d.getUTCMinutes()).padStart(2,'0')+(h<12?' am':' pm')};
+const hr=t=>tm(t).replace(':00','').replace('12 pm','noon');
 const span=(a,b)=>{const x=tm(a),y=tm(b);return (x.slice(-2)===y.slice(-2)&&b-a<12*H?x.slice(0,-3):x)+' to '+y};
 // Display units. Rules always work in metres and knots; only the text converts.
 const UNIT={ft:false,kph:false};
@@ -88,7 +89,7 @@ function world(fc,EX){
  const cond=(a,b,boat)=>{const g=k=>vals(k,a,b),sea=g('sea'),need=Math.max(1,Math.floor((b-a)/H*.75)),o=boat&&g('owind').length>=need?'o':'',w=g(o+'wind');if(sea.length<need||w.length<need)return null;
   const mid=by[Math.round((a+b)/2/H)*H]||{},wind=max(w);let gust=max(g(o+'gust')),est=fc.gustEst;if(gust==null){gust=wind*1.5;est=true}
   const gustTop=max([gust,...vals('g1',a,b),...vals('g2',a,b)]);
-  return{sea:max(sea),swell:mid.swell,per:mid.per,sdir:mid.sdir,wind,two:twoOf(o+'w',a,b),gustTwo:twoOf(o+'g',a,b),gustTop,far:!!o,wdir:mid[o+'wdir'],gust,est,code:max(g('code'))??0,temp:max(g('temp')),sst:mid.sst}};
+  return{sea:max(sea),swell:mid.swell,per:mid.per,sdir:mid.sdir,wind,two:twoOf(o+'w',a,b),gustTwo:twoOf(o+'g',a,b),gustTop,far:!!o,peak:o&&wind-min(w)>=4?by[Math.ceil((a-H/2)/H)*H]&&fc.rows.find(r=>r.t>=a-H/2&&r.t<=b+H/2&&r.owind===wind)?.t:null,wdir:mid[o+'wdir'],gust,est,code:max(g('code'))??0,temp:max(g('temp')),sst:mid.sst}};
  const stopAll=c=>c.code>=95?'Thunder forecast':c.gustTop>=LIMITS.stop.gust?`Gusts to ${kn(c.gustTop)}`:null;
  // Heavy rain in the last 3 days. null when the forecast has no history to check.
  const wet=t=>{const a=t-3*D,r=[];for(let x=a;x<=t;x+=H)r.push(by[x]?.rain??null);const known=r.filter(x=>x!=null).length>=r.length*.9;let hit=false;for(let i=0;i<r.length;i++){let s=0;for(let j=i;j<Math.min(r.length,i+24);j++)s+=r[j]||0;if(s>=LIMITS.stop.heavyRain)hit=true}return hit?true:known?false:null};
@@ -100,7 +101,7 @@ function world(fc,EX){
    return{s:clamp(s),stop,stats:[['Swell',c.sea-c.swell>=.1?len(c.swell).toFixed(1)+' to '+m1(c.sea):m1(c.swell),'from the '+dn(c.sdir)],perF(c),windF(c,k),['Mid tide',tm(mid),'rising']],notes:notes(c.two)}},
   fish(c,hrs,low){const L=LIMITS.fish;
    const wind=Math.max(steps(c.wind,L.wind,L.windOff),steps(c.gust,L.gust,L.off)),short=hrs<L.hours[0]-.01?L.shortOff[0]:hrs<L.hours[1]-.01?L.shortOff[1]:0;
-   return{s:clamp(5-wind-steps(c.sea,L.sea,L.off)-short),stop:stopAll(c)||(c.sea>=LIMITS.stop.boatSea?`${m1(c.sea)} swell`:null),stats:[windF(c,c.far?'5 km out':''),['Gusts',knR(c.gustTwo,c.gust),c.est?'estimate':c.far?'5 km out':''],swellF(c),['Low tide',tm(low.t),m1(low.h)]],notes:notes(c.two||c.gustTwo,short?`Short window, ${+hrs.toFixed(1)} h`:'','Launch call is yours')}},
+   return{s:clamp(5-wind-steps(c.sea,L.sea,L.off)-short),stop:stopAll(c)||(c.sea>=LIMITS.stop.boatSea?`${m1(c.sea)} swell`:null),stats:[windF(c,c.far?'5 km out'+(c.peak!=null?', highest '+hr(c.peak):''):''),['Gusts',knR(c.gustTwo,c.gust),c.est?'estimate':c.far?'5 km out':''],swellF(c),['Low tide',tm(low.t),m1(low.h)]],notes:notes(c.two||c.gustTwo,c.wind>L.whiteCaps?'White caps likely':'',short?`Short window, ${+hrs.toFixed(1)} h`:'','Launch call is yours')}},
   beach(c,hi,d){const L=LIMITS.beach;const stop=stopAll(c)||(c.sea>=LIMITS.stop.beachSea?`${m1(c.sea)} swell`:null),dusk=Math.min(Math.abs(hi-d.sr),Math.abs(hi-d.ss))<=L.duskMinutes*6e4;
    return{s:clamp(L.start+(dusk?1:0)+d.moon.pts-steps(c.wind,L.wind,[1,2])-(c.sea>L.sea?1:0)),stop,stats:[['High tide',tm(hi),dusk?(Math.abs(hi-d.sr)<Math.abs(hi-d.ss)?'near dawn':'near dusk'):''],windF(c),swellF(c),['Moon',d.moon.name,d.moon.pts&&d.moon.name!=='New moon'?'near new moon':'']],notes:notes(c.two)}},
   water(a,c,t,d){const L=LIMITS[a],r=wet(t),swim=a==='swim',stop=stopAll(c)||(!swim&&c.sea>LIMITS.stop.diveSea?`${m1(c.sea)} swell`:r?'Heavy rain in the last 3 days':null);
@@ -132,6 +133,6 @@ function world(fc,EX){
   const day8=d.hr.filter(h=>h.t>=t0+8*H&&h.t<=t0+18*H&&h.code!=null),sky=skyOf(day8.length?day8:d.hr);
   // For the whole day, also show both peaks when the forecasts are far apart at any hour from 8 am to 7 pm
   const dayTwo=k=>{const p=[max(vals(k+1,t0,t0+D-H)),max(vals(k+2,t0,t0+D-H))].sort((x,y)=>x-y);return twoOf(k,t0,t0+D-H)||(p[1]-p[0]>=LIMITS.windGap/2&&d.hr.some((h,i)=>i>7&&i<20&&apart(h[k+1],h[k+2]))?p:null)};
-  d.v={sea:r('sea','seaLo','swell'),wind:r('wind'),windTwo:dayTwo('w'),gust:r('gust'),gustTwo:dayTwo('g'),temp:r('temp'),sky,uv:by[t0+13*H]?.uv==null&&N<t0+13*H?null:max(vals('uv',t0,t0+D)),sst:max(vals('sst',t0+12*H,t0+13*H)),rain:r('rain')?vals('rain',t0,t0+D-H).reduce((x,y)=>x+y,0):null,noon:by[t0+13*H]||by[Math.ceil(N/H)*H]};
+  d.v={sea:r('sea','seaLo','swell'),wind:r('wind'),windTwo:dayTwo('w'),gust:r('gust'),gustTwo:dayTwo('g'),temp:r('temp'),sky,uv:by[t0+13*H]?.uv==null&&N<t0+13*H?null:max(vals('uv',t0,t0+D)),owind:r('owind'),oTwo:dayTwo('ow'),sst:max(vals('sst',t0+12*H,t0+13*H)),rain:r('rain')?vals('rain',t0,t0+D-H).reduce((x,y)=>x+y,0):null,noon:by[t0+13*H]||by[Math.ceil(N/H)*H]};
   return d}
  return{day,S,cond}}
